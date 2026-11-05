@@ -1,0 +1,25 @@
+\section{Probabilidade de atingir regiões da frente de Pareto}\label{sec:mbex07}
+
+Saber o HV médio de um algoritmo é útil, mas em quais regiões do espaço de objetivos ele costuma chegar, e com que regularidade? Essa é a pergunta das \emph{superfícies empíricas de atingimento}. Uma região é considerada atingida quando uma execução encontra uma solução que a domina. Ao repetir a busca, podemos contar em quantas execuções isso ocorreu e traçar uma fronteira para cada frequência de atingimento.
+
+\begin{lstlisting}[style=MoeaBenchPython,caption={Superfícies de atingimento e comparação entre algoritmos.},label={lst:mbex07}]
+exp1.run(repeat=10)
+s01 = mb.stats.attainment(exp1, level=0.1)
+s05 = mb.stats.attainment(exp1, level=0.5)
+s09 = mb.stats.attainment(exp1, level=0.9)
+mb.view.topology(s01, s05, s09)
+exp2.run(repeat=10)
+gap = mb.stats.attainment_gap(exp1, exp2, level=0.5)
+gap.report()
+mb.view.topology(*gap)
+\end{lstlisting}
+
+No DTLZ2 com dois objetivos, o NSGA-II é executado dez vezes. O nível \textbf{0,1} descreve regiões atingidas por pelo menos uma dessas execuções; o nível \textbf{0,5}, por pelo menos cinco; e o nível \textbf{0,9}, por pelo menos nove. Assim, a primeira superfície corresponde a um cenário mais favorável, a última a regiões alcançadas com maior regularidade, e a mediana representa o comportamento intermediário. A separação entre essas linhas dá uma noção intuitiva da variabilidade espacial da busca.
+
+\MBfigura{example_07_01_topology}{Superfícies de atingimento correspondentes a 10\%, 50\% e 90\% das execuções.}{ex07-corridor}
+
+O passo seguinte é comparar a superfície mediana do NSGA-II à do SPEA2, também com dez execuções. A consulta \MBapi{gap.report()} fornece áreas dominadas de \textbf{0,465884} e \textbf{0,421392}, respectivamente, com diferença de \textbf{0,044492}. Em termos intuitivos, a superfície típica do NSGA-II delimita uma região maior de combinações de objetivos atingidas naquele nível de frequência.
+
+\MBfigura{example_07_02_topology}{Superfícies medianas de atingimento dos dois algoritmos.}{ex07-median}
+
+O interesse desse gráfico vai além da diferença de área: ele permite identificar \emph{onde} uma busca chega com maior frequência que a outra. É particularmente útil quando o pesquisador quer saber se um algoritmo encontra regularmente certas combinações de objetivos, e não apenas qual número de HV ele produz.

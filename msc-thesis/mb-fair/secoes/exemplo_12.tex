@@ -1,0 +1,33 @@
+\subsubsection{Métricas físicas em DTLZ2 (Exemplo 12)}
+\label{subsubsec:mbfair:ex12}
+
+O Exemplo~12 examina uma execução do NSGA-II no problema DTLZ2 com três objetivos, população de 100 indivíduos e 30 gerações. O script constrói uma referência analítica de 500 pontos e consulta individualmente as métricas físicas de proximidade e cobertura. Em seguida, solicita uma auditoria com \MBFapi{quality=False}, obtendo o conjunto completo de medidas FAIR, apresentado na Tabela~\ref{tab:mbfair:ex12}.
+
+\begin{lstlisting}[style=MBFairPython,caption={Consulta individual e agregada das métricas físicas no Exemplo 12.},label={lst:mbfair:ex12}]
+gt = mop.pf(n_points=500)
+exp1.run()
+closeness = mb.clinic.closeness(exp1, ref=gt)
+coverage  = mb.clinic.coverage(exp1, ref=gt)
+gap       = mb.clinic.gap(exp1, ref=gt)
+mb.clinic.audit(exp1, ground_truth=gt, quality=False).fr.report()
+\end{lstlisting}
+
+\begin{table}[htbp]\centering
+  \caption{Valores das métricas físicas FAIR registrados no Exemplo 12.}
+  \label{tab:mbfair:ex12}
+  \begin{tabular}{@{}lr@{}}\toprule
+  Métrica & Valor físico \\\midrule
+  Closeness & $0{,}0408$\\
+  Coverage & $0{,}0859$\\
+  Gap & $0{,}1527$\\
+  Regularity & $0{,}0533$\\
+  Balance & $0{,}2810$\\
+  Headway & $0{,}1587$\\
+  \bottomrule\end{tabular}
+\end{table}
+
+\MBFfiguraAmpla{example_12_01_topology}{Distribuição das soluções obtidas pelo NSGA-II após 30 gerações e respectiva referência de DTLZ2, com três objetivos (Exemplo 12).}{ex12}
+
+A mediana normalizada das distâncias de proximidade corresponde a $0{,}0408$, enquanto a distância média de cobertura é $0{,}0859$. O percentil 95 dessas distâncias atinge $0{,}1527$, indicando a presença de pontos de referência mais afastados da aproximação do que aqueles representados pela média. A \emph{regularity} apresenta valor $0{,}0533$ na comparação dos espaçamentos locais, e a \emph{balance} registra distância regional de $0{,}2810$.
+
+A \emph{headway} de $0{,}1587$ indica que o erro longitudinal remanescente corresponde a aproximadamente 15,9\% de sua magnitude inicial, com redução de cerca de 84,1\% ao longo da execução. A Figura~\ref{fig:mbfair:ex12} apresenta a distribuição geométrica associada a essas medidas. As diferentes unidades e escalas da Tabela~\ref{tab:mbfair:ex12} serão consideradas na avaliação clínica por meio dos modelos de calibração de cada dimensão.

@@ -1,0 +1,23 @@
+\section{Semelhança de resultados e diferença nas decisões}\label{sec:mbex10}
+
+Dois algoritmos que alcançam resultados parecidos em termos de objetivos precisam encontrar decisões parecidas? Nem sempre a qualidade alcançada determina de maneira única os valores das variáveis de decisão. O exemplo investiga isso comparando NSGA-II e NSGA-III no DTLZ2, primeiro no espaço de objetivos (o que foi alcançado) e depois no espaço de decisão (como isso foi alcançado).
+
+\begin{lstlisting}[style=MoeaBenchPython,caption={Comparação de distribuições em dois espaços.},label={lst:mbex10}]
+a = mb.stats.topo_match(exp1, exp2, alpha=0.01)
+b = mb.stats.topo_match(exp1, exp2, space='vars')
+c = mb.stats.topo_shift(exp1, exp2,
+                         method='emd', threshold=0.05)
+a.report(); b.report(); c.report()
+mb.view.density(exp1, exp2, space='objs')
+mb.view.density(exp1, exp2, space='vars')
+\end{lstlisting}
+
+O teste de Kolmogorov--Smirnov (KS) compara a distribuição de valores em cada coordenada: intuitivamente, pergunta se os algoritmos concentram soluções nas mesmas faixas de valores. No espaço dos \textbf{três objetivos}, os valores de \(p\) foram \textbf{0,4440}, \textbf{0,5603} e \textbf{0,1648}, todos acima do critério \(\alpha=0{,}01\) adotado. A consulta \MBapi{a.report()} classifica, portanto, as distribuições marginais como compatíveis nesse nível de análise.
+
+Quando aplicamos o mesmo raciocínio às \textbf{12 variáveis de decisão}, o quadro muda. A consulta \MBapi{b.report()} identifica diferenças em \textbf{6 variáveis}, sob \(\alpha=0{,}05\). Ou seja, os métodos produziram valores de objetivos distribuídos de maneira semelhante, mas utilizaram faixas distintas para parte das escolhas que levam a esses resultados.
+
+A distância \emph{Earth Mover's Distance} (EMD) fornece outra leitura: em vez de comparar a maior separação entre curvas acumuladas, estima o esforço de transportar uma distribuição de valores até a outra. Quanto maior o resultado, maior a diferença distributiva nessa escala. Para os três objetivos, \MBapi{c.report()} retornou \textbf{0,0553}, \textbf{0,0523} e \textbf{0,0524}, todos ligeiramente acima do limiar \textbf{0,05} especificado no exemplo. O EMD capta diferenças pequenas entre as distribuições que o KS não destacou pelo critério adotado.
+
+\MBfigura{example_10_composite_01}{Densidades dos resultados no primeiro objetivo e das decisões na terceira variável.}{ex10-density}
+
+O contraste aparece na figura: à esquerda, as curvas relativas ao primeiro objetivo ocupam faixas semelhantes; à direita, as curvas da terceira variável de decisão se separam. O interesse científico é claro: \textbf{um desempenho comparável pode ser alcançado por configurações de decisão diferentes}. Examinar os dois espaços ajuda a compreender essa diferença de comportamento entre algoritmos.

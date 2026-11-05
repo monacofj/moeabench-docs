@@ -1,0 +1,26 @@
+\section{Evolução de uma aproximação da frente de Pareto}\label{sec:mbex01}
+
+Como observar se uma busca multiobjetivo progride e qual região do espaço de objetivos ela alcança? Começamos aplicando o NSGA-III ao DTLZ2 de três objetivos, com 50 indivíduos e 50 gerações. O DTLZ2 oferece uma referência geométrica conhecida: no espaço dos objetivos, a frente ótima tem a forma da superfície de um octante de esfera. Podemos, portanto, examinar simultaneamente a posição das soluções encontradas e a evolução da qualidade da busca.
+
+\begin{lstlisting}[style=MoeaBenchPython,caption={Execução, seleção das soluções e acompanhamento do hypervolume.},label={lst:mbex01}]
+exp1 = mb.experiment()
+exp1.mop = mb.mops.DTLZ2(M=3)
+exp1.moea = mb.moeas.NSGA3(population=50, generations=50)
+exp1.run()
+
+print(len(exp1.non_dominated()))
+mb.view.topology(exp1)
+hv = mb.metrics.hv(exp1)
+print(hv.gen(0), hv.last)
+mb.view.history(hv)
+\end{lstlisting}
+
+A consulta \MBapi{len(exp1.non_dominated())} registra \textbf{50 soluções não dominadas} na população final: cada uma representa uma alternativa para a qual não foi encontrada outra melhor em todos os objetivos ao mesmo tempo. A Figura~\ref{fig:mbex01-topology} mostra onde essas alternativas se distribuem. A aproximação à superfície esférica é justamente a característica que esperamos de uma busca que se desloca em direção à frente do DTLZ2.
+
+\MBfigura{example_01_01_topology}{Distribuição da frente encontrada pelo NSGA-III no espaço dos três objetivos.}{ex01-topology}
+
+Para acompanhar o progresso, utilizamos o \emph{hypervolume} (HV): o volume da região do espaço de objetivos dominada pelas soluções encontradas, até uma referência definida para o cálculo. Em um problema de minimização, quanto maior esse volume, maior a região coberta por soluções de bom desempenho nesse contexto. Consultando \MBapi{hv.gen(0)} e \MBapi{hv.last}, observamos que o HV passou de \textbf{0,011207} na primeira geração registrada para \textbf{0,713990} na última.
+
+\MBfigura{example_01_02_history}{Evolução do hypervolume ao longo da busca.}{ex01-history}
+
+As duas figuras respondem a perguntas diferentes: a primeira mostra \emph{onde} se encontram as soluções finais; a segunda mostra \emph{como} a região dominada aumentou durante a otimização. Juntas, fornecem uma primeira leitura espacial e temporal de um experimento.

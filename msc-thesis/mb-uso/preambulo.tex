@@ -1,0 +1,41 @@
+% Incluir no PREAMBULO do main.tex, antes de \begin{document}.
+% Define apenas os recursos utilizados pelas secoes do MoeaBench.
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{needspace}
+
+\definecolor{MBCodeGray}{RGB}{69,77,82}
+\definecolor{MBCodeBg}{RGB}{247,248,250}
+\definecolor{MBCodeAccent}{RGB}{35,85,115}
+\lstdefinestyle{MoeaBenchPython}{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{MBCodeAccent}\bfseries,
+  commentstyle=\color{MBCodeGray}\itshape,
+  stringstyle=\color{teal!60!black},
+  backgroundcolor=\color{MBCodeBg},
+  frame=single,
+  rulecolor=\color{black!15},
+  framesep=7pt,
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  showstringspaces=false,
+  upquote=true,
+  tabsize=4
+}
+\newcommand{\MBapi}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\MBfigura}[3]{%
+  \begin{figure}[H]\centering
+  \includegraphics[width=0.94\linewidth,height=0.39\textheight,keepaspectratio]{mb-uso/figuras/#1.pdf}
+  \caption{#2}\label{fig:mb#3}
+  \end{figure}%
+}
+\newcommand{\MBfiguraLarga}[3]{%
+  \begin{figure}[H]\centering
+  \includegraphics[width=0.98\linewidth,height=0.34\textheight,keepaspectratio]{mb-uso/figuras/#1.pdf}
+  \caption{#2}\label{fig:mb#3}
+  \end{figure}%
+}

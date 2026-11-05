@@ -1,0 +1,22 @@
+\section{Comparação de trajetórias de busca entre algoritmos}\label{sec:mbex02}
+
+Quando dois algoritmos resolvem o mesmo problema, qual deles alcança uma frente mais abrangente e como chegam a esse resultado? Para examinar essa questão, NSGA-III e SPEA2 são executados sobre o DTLZ2 de três objetivos, cada qual com 50 indivíduos e 50 gerações. A primeira comparação é visual: as frentes finais revelam as regiões da superfície ótima que cada busca conseguiu ocupar.
+
+\begin{lstlisting}[style=MoeaBenchPython,caption={Comparação de duas execuções sob a mesma referência.},label={lst:mbex02}]
+exp1.run()                     # NSGA-III
+exp2.run()                     # SPEA2
+mb.view.topology(exp1, exp2)
+ref = [exp1, exp2]
+hv1 = mb.metrics.hv(exp1, ref=ref)
+hv2 = mb.metrics.hv(exp2, ref=ref)
+print(hv1.last, hv2.last)
+mb.view.history(hv1, hv2)
+\end{lstlisting}
+
+\MBfigura{example_02_01_topology}{Frentes finais obtidas por NSGA-III e SPEA2.}{ex02-topology}
+
+O HV resume essas distribuições em uma medida de região dominada. Para que os valores sejam comparáveis, as duas avaliações usam a referência compartilhada \MBapi{ref=[exp1, exp2]}. Consultando \MBapi{hv1.last} e \MBapi{hv2.last}, obtemos \textbf{0,759872} para NSGA-III e \textbf{0,756493} para SPEA2: os resultados finais são próximos, com pequena vantagem do primeiro nesta execução.
+
+\MBfigura{example_02_02_history}{Históricos de HV calculados com uma referência comum.}{ex02-history}
+
+A curva temporal acrescenta uma informação que o valor final esconde: durante parte do processo, o SPEA2 apresenta HV maior, e as trajetórias se aproximam nas gerações finais. Assim, comparar algoritmos pode envolver tanto a qualidade ao término do orçamento quanto a rapidez com que cada método atinge determinada qualidade. Voltaremos à importância da referência comum na Seção~\ref{sec:mbex15}.

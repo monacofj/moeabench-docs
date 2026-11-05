@@ -1,0 +1,45 @@
+% mb-fair/preambulo.tex — carregar apenas no preambulo da monografia.
+% Prefixos MBF evitam conflitos com os estilos do outro capitulo MoeaBench.
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{needspace}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+
+\definecolor{MBFCodeGray}{RGB}{70,76,82}
+\definecolor{MBFCodeBg}{RGB}{247,248,250}
+\definecolor{MBFCodeAccent}{RGB}{35,85,115}
+\lstdefinestyle{MBFairPython}{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{MBFCodeAccent}\bfseries,
+  commentstyle=\color{MBFCodeGray}\itshape,
+  stringstyle=\color{teal!60!black},
+  backgroundcolor=\color{MBFCodeBg},
+  frame=single,
+  rulecolor=\color{black!15},
+  framesep=7pt,
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  showstringspaces=false,
+  upquote=true,
+  tabsize=4
+}
+\newcommand{\MBFapi}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\MBFfigura}[3]{%
+  \begin{figure}[htbp]\centering
+  \includegraphics[width=0.96\linewidth,height=0.35\textheight,keepaspectratio]{mb-fair/figuras/#1.pdf}
+  \caption{#2}\label{fig:mbfair:#3}
+  \end{figure}%
+}
+\newcommand{\MBFfiguraAmpla}[3]{%
+  \begin{figure}[htbp]\centering
+  \includegraphics[width=0.98\linewidth,height=0.41\textheight,keepaspectratio]{mb-fair/figuras/#1.pdf}
+  \caption{#2}\label{fig:mbfair:#3}
+  \end{figure}%
+}

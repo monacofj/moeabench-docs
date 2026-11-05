@@ -1,0 +1,24 @@
+\subsubsection{Auditoria clínica em problemas DPF1 e DPF2 (Exemplo 11)}
+\label{subsubsec:mbfair:ex11}
+
+O Exemplo~11 aplica a auditoria clínica a duas configurações experimentais: NSGA-III em DPF1 e MOEA/D em DPF2, ambos com três objetivos, população configurada de 92 indivíduos e 150 gerações. A seleção desses problemas permite examinar os diagnósticos em referências com características geométricas distintas. As operações centrais estão apresentadas na Listagem~\ref{lst:mbfair:ex11}.
+
+\begin{lstlisting}[style=MBFairPython,caption={Configuração dos experimentos e emissão dos relatórios clínicos no Exemplo 11.},label={lst:mbfair:ex11}]
+exp1.mop = mb.mops.DPF1(M=3)
+exp1.moea = mb.moeas.NSGA3(population=92)
+exp1.run(generations=150)
+mb.clinic.audit(exp1).report()
+
+exp2.mop = mb.mops.DPF2(M=3)
+exp2.moea = mb.moeas.MOEAD(population=92)
+exp2.run(generations=150)
+mb.clinic.audit(exp2).report()
+\end{lstlisting}
+
+\MBFfiguraAmpla{example_11_01_topology}{Aproximação obtida pelo NSGA-III em DPF1 e referência correspondente, no espaço de três objetivos (Exemplo 11).}{ex11a}
+
+\MBFfiguraAmpla{example_11_02_topology}{Aproximação obtida pelo MOEA/D em DPF2 e referência correspondente, no espaço de três objetivos (Exemplo 11).}{ex11b}
+
+Na primeira configuração, a população final contém 92 indivíduos, distribuídos em 18 soluções não dominadas e 74 dominadas. O relatório clínico identifica convergência forte, acompanhada de avaliações inferiores para cobertura, continuidade e regularidade. Na segunda configuração, a população contém 90 indivíduos não dominados e dois dominados, enquanto o diagnóstico registra afastamento relevante em relação à referência, apesar do progresso longitudinal da busca.
+
+As Figuras~\ref{fig:mbfair:ex11a} e~\ref{fig:mbfair:ex11b} situam os diagnósticos em suas respectivas geometrias. A elevada cardinalidade de soluções não dominadas no segundo experimento acompanha uma avaliação desfavorável de proximidade, evidenciando a contribuição específica das medidas direcionais $P\to R$. No primeiro experimento, a avaliação das dimensões de cobertura e distribuição acrescenta informações à análise da convergência. As observações são interpretadas relativamente à referência de cada problema, mantendo explícitas as condições distintas de DPF1 e DPF2.

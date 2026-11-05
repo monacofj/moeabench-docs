@@ -1,0 +1,23 @@
+\section{Persistência e reanálise de resultados experimentais}\label{sec:mbex09}
+
+Depois de executar um experimento, podemos examiná-lo novamente sem repetir a otimização? O exemplo mostra como salvar tanto a configuração quanto os dados de uma busca e recuperar as informações necessárias para novas análises. Isso é especialmente útil em estudos com múltiplas execuções ou elevado custo computacional.
+
+\begin{lstlisting}[style=MoeaBenchPython,caption={Gravação e recuperação seletiva do experimento.},label={lst:mbex09}]
+exp.run(repeat=3)
+exp.save('study_full', mode='all')
+exp.save('study_config', mode='config')
+
+restored = mb.experiment()
+restored.load('study_full', mode='all')
+
+loaded = mb.experiment()
+loaded.mop = mb.mops.DTLZ2(M=2)
+loaded.load('study_full', mode='data')
+mb.view.topology(loaded)
+\end{lstlisting}
+
+O modo \texttt{all} guarda o experimento completo, incluindo configuração e resultados; \texttt{config} conserva sua definição; e \texttt{data} permite recuperar os dados em uma configuração preparada separadamente. O script executa três buscas sobre o DTLZ2 bidimensional, reunindo \textbf{60 soluções} finais. Consultando \MBapi{len(exp.non_dominated())}, verificamos que \textbf{22} permanecem na frente não dominada da coleção.
+
+\MBfigura{example_09_01_topology}{Frente de Pareto aproximada reconstruída a partir de resultados carregados.}{ex09-recovery}
+
+A figura foi produzida a partir de dados recuperados, respondendo afirmativamente à pergunta do exemplo. Uma análise posterior pode utilizar a mesma coleção de soluções, os mesmos valores de objetivos e os mesmos registros experimentais, sem gastar novamente o orçamento de otimização. A persistência permite, portanto, separar o custo de \emph{produzir} dados do trabalho de \emph{interpretá-los}.

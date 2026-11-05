@@ -1,0 +1,26 @@
+\section{Efeito da referência na comparação de hypervolume}\label{sec:mbex15}
+
+O HV é frequentemente utilizado para ordenar o desempenho de configurações de otimização. Mas essa ordenação depende de como definimos a região na qual o volume será medido? Para responder, comparamos NSGA-II com populações de 20 e de 100 indivíduos no DTLZ2, mantendo 50 gerações e cinco repetições em cada configuração. O mesmo conjunto de resultados é avaliado primeiro com referências individuais e depois com uma referência compartilhada.
+
+\begin{lstlisting}[style=MoeaBenchPython,caption={Cálculo de HV com referências distintas e comuns.},label={lst:mbex15}]
+# exp1: populacao 20; exp2: populacao 100
+h1_ind = mb.metrics.hv(exp1, scale='raw')
+h2_ind = mb.metrics.hv(exp2, scale='raw')
+ref = [exp1, exp2]
+h1_common = mb.metrics.hv(exp1, ref=ref, scale='raw')
+h2_common = mb.metrics.hv(exp2, ref=ref, scale='raw')
+print(h1_ind.last, h2_ind.last)
+print(h1_common.last, h2_common.last)
+\end{lstlisting}
+
+O sentido das três escalas disponíveis é simples: \texttt{raw} expressa o volume dominado na região definida para o cálculo; \texttt{rel} relaciona esse valor ao melhor desempenho da referência escolhida; e \texttt{abs} o relaciona ao máximo teórico estabelecido pela referência ótima calibrada. Assim, cada escala responde a uma pergunta ligeiramente diferente: \emph{quanto volume foi coberto?}, \emph{quanto foi coberto em relação à referência?} e \emph{quão próximo está do máximo teórico?}
+
+Com referências individuais, \MBapi{h1_ind.last} e \MBapi{h2_ind.last} fornecem HV bruto médio de \textbf{0,959673} para a população de 20 e \textbf{0,843102} para a população de 100. A primeira aparece superior, como mostra o painel da esquerda.
+
+\MBfiguraLarga{example_15_composite_01}{HV bruto, relativo e absoluto calculados com referência própria de cada configuração.}{ex15-individual}
+
+Quando os cálculos passam a usar \MBapi{ref=[exp1, exp2]}, a referência é a mesma para ambas as configurações. Os valores brutos consultados por \MBapi{h1_common.last} e \MBapi{h2_common.last} tornam-se \textbf{0,959673} e \textbf{1,063889}: \textbf{agora a população de 100 apresenta o maior HV}. Na escala relativa, os valores médios são \textbf{0,898965} e \textbf{0,996589}; na absoluta, \textbf{0,860654} e \textbf{0,954118}.
+
+\MBfiguraLarga{example_15_composite_02}{As mesmas execuções avaliadas sob uma referência compartilhada.}{ex15-common}
+
+A inversão torna a resposta bastante nítida: \textbf{a régua de comparação importa}. Referências individuais atribuem escalas distintas às populações; uma referência comum permite contrastá-las no mesmo espaço de medida. O exemplo mostra por que explicitar a referência é parte essencial da interpretação do HV.

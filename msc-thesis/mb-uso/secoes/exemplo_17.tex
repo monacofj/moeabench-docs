@@ -1,0 +1,19 @@
+\section{Convergência, cobertura e distribuição das soluções}\label{sec:mbex17}
+
+Uma aproximação da frente pode estar perto da referência, mas concentrada em uma pequena região. Como distinguir proximidade, cobertura e distribuição? O exemplo avalia uma única execução de NSGA-II no DTLZ2 bidimensional por três medidas que observam aspectos complementares: GD, IGD e EMD.
+
+\begin{lstlisting}[style=MoeaBenchPython,caption={Três medidas complementares de aproximação da referência.},label={lst:mbex17}]
+igd = mb.metrics.igd(exp)
+gd  = mb.metrics.gd(exp)
+emd = mb.metrics.emd(exp)
+print(igd.last, gd.last, emd.last)
+mb.view.history(igd, gd, emd)
+\end{lstlisting}
+
+A \emph{Generational Distance} (GD) pergunta quão longe estão, em média, \textbf{as soluções encontradas} de seus pontos de referência mais próximos. Ela enfatiza a proximidade geométrica da população à frente desejada. A \emph{Inverted Generational Distance} (IGD) faz a pergunta no sentido inverso: para cada ponto da referência, qual é a distância até uma solução encontrada? Desse modo, a IGD também reconhece regiões da frente que a busca deixou pouco representadas. A EMD compara a \textbf{distribuição} dos conjuntos: mede o custo de redistribuir a massa de pontos de uma coleção para aproximá-la da outra.
+
+Acompanhando \MBapi{gd.gen(0)} e \MBapi{gd.last}, a GD cai de \textbf{0,545305} para \textbf{0,002331}, indicando aproximação progressiva das soluções à referência. A IGD diminui de \textbf{0,470870} para \textbf{0,005899}, conforme \MBapi{igd.gen(0)} e \MBapi{igd.last}, mostrando que os pontos de referência também passaram a ter soluções próximas. Por sua vez, a EMD cai de \textbf{0,346937} para \textbf{0,015964}, consultando \MBapi{emd.gen(0)} e \MBapi{emd.last}: a distribuição final também se aproxima da distribuição de referência.
+
+\MBfigura{example_17_02_history}{Evolução de GD, IGD e EMD ao longo da otimização.}{ex17-history}
+
+As três curvas descrevem um progresso convergente sob perspectivas distintas. A combinação é útil para interpretar frentes que parecem geometricamente próximas, mas apresentam diferenças de cobertura ou de distribuição: GD examina as soluções obtidas, IGD examina a referência e EMD compara como os pontos se espalham.

@@ -1,0 +1,38 @@
+\subsubsection{Visualização dos indicadores clínicos em DTLZ2 (Exemplo 14)}
+\label{subsubsec:mbfair:ex14}
+
+O Exemplo~14 examina uma execução do NSGA-II em DTLZ2, com três objetivos, população de 100 indivíduos e 30 gerações. São empregados quatro instrumentos complementares: radar clínico, funções de distribuição acumulada empírica (ECDF), histogramas de densidade e históricos por geração. Esta execução constitui um experimento independente daquele apresentado no Exemplo~12, com seus próprios resultados e representações gráficas.
+
+\begin{lstlisting}[style=MBFairPython,caption={Geração dos instrumentos de análise clínica no Exemplo 14.},label={lst:mbfair:ex14}]
+mb.view.radar(exp1, ground_truth=gt)
+mb.view.ecdf(exp1, ground_truth=gt, metric="closeness")
+mb.view.density(exp1, domain="clinic", ground_truth=gt,
+                metric="coverage")
+mb.view.history(exp1, domain="clinic", ground_truth=gt,
+                metric="coverage")
+\end{lstlisting}
+
+\paragraph{Perfil multidimensional de qualidade.}
+A Figura~\ref{fig:mbfair:ex14radar} reúne os seis Q-scores da execução. Os eixos de \emph{coverage} e \emph{gap} encontram-se próximos ao extremo superior da escala, assim como os indicadores de \emph{closeness} e \emph{headway}. O eixo de \emph{regularity} apresenta valor reduzido, e \emph{balance} ocupa uma posição intermediária inferior. A composição do radar evidencia uma aproximação com avaliações favoráveis de convergência e cobertura, associadas a diferenças na regularidade dos espaçamentos e na ocupação regional.
+
+\MBFfiguraAmpla{example_14_01_radar}{Perfil clínico da execução do NSGA-II em DTLZ2, com os seis Q-scores do FAIR representados em eixos radiais (Exemplo 14).}{ex14radar}
+
+\paragraph{Distribuições acumuladas dos erros.}
+As curvas ECDF registram, para cada limiar de distância, a proporção acumulada de observações cujo erro é inferior ou igual a esse valor. Sua posição horizontal e sua inclinação permitem examinar a concentração das distâncias medidas e a extensão de suas caudas. A Figura~\ref{fig:mbfair:ex14ecdfc} apresenta a distribuição referente à \emph{closeness}, calculada na direção das soluções produzidas para a referência. A Figura~\ref{fig:mbfair:ex14ecdfv} apresenta a distribuição das distâncias de \emph{coverage}, obtidas na direção da referência para a aproximação. Os marcadores de posição permitem identificar quantis relevantes para a caracterização de cada distribuição.
+
+\MBFfigura{example_14_02_ecdf}{Função de distribuição acumulada empírica das distâncias de proximidade (\emph{closeness}) no Exemplo 14.}{ex14ecdfc}
+\MBFfigura{example_14_03_ecdf}{Função de distribuição acumulada empírica das distâncias de cobertura (\emph{coverage}) no Exemplo 14.}{ex14ecdfv}
+
+\paragraph{Distribuições de frequência.}
+Os histogramas das Figuras~\ref{fig:mbfair:ex14denc} e~\ref{fig:mbfair:ex14denv} apresentam a distribuição das observações entre intervalos de distância. A frequência das classes permite examinar a concentração dos erros e a presença de valores relativamente elevados. A análise conjunta das densidades e das ECDFs complementa a interpretação das estatísticas-resumo: os valores centrais descrevem o comportamento predominante, enquanto a cauda superior caracteriza as observações mais afastadas da referência ou da aproximação.
+
+\MBFfigura{example_14_04_density}{Distribuição de frequências das distâncias associadas à \emph{closeness} no Exemplo 14.}{ex14denc}
+\MBFfigura{example_14_05_density}{Distribuição de frequências das distâncias associadas à \emph{coverage} no Exemplo 14.}{ex14denv}
+
+\paragraph{Evolução das medidas físicas.}
+Os históricos das Figuras~\ref{fig:mbfair:ex14histc} e~\ref{fig:mbfair:ex14histv} documentam a evolução da proximidade e da cobertura durante as 30 gerações. As trajetórias apresentam redução progressiva das respectivas distâncias, registrando o aperfeiçoamento das propriedades geométricas examinadas ao longo da busca. A observação temporal complementa a avaliação do estado final, permitindo identificar a dinâmica dos indicadores durante a execução.
+
+\MBFfigura{example_14_06_history}{Evolução da métrica física de proximidade (\emph{closeness}) durante as gerações do NSGA-II em DTLZ2, Exemplo 14.}{ex14histc}
+\MBFfigura{example_14_07_history}{Evolução da métrica física de cobertura (\emph{coverage}) durante as gerações do NSGA-II em DTLZ2, Exemplo 14.}{ex14histv}
+
+O conjunto dos instrumentos descreve níveis complementares do resultado experimental. O radar sintetiza as avaliações clínicas por dimensão; as ECDFs e os histogramas caracterizam a distribuição das distâncias físicas; os históricos registram sua evolução temporal. A articulação dessas informações permite relacionar o diagnóstico agregado às propriedades geométricas observadas em cada etapa da execução.

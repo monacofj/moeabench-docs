@@ -1,0 +1,121 @@
+\section{Extensibilidade: MOPs e MOEAs definidos pelo usuário}
+\label{sec:mb-extensibilidade}
+
+A extensibilidade é um dos pilares do MoeaBench: o framework fornece a infraestrutura experimental e analítica, enquanto o pesquisador pode definir os próprios problemas multiobjetivo (MOPs) e algoritmos evolutivos (MOEAs). Esses componentes são integrados como plugins, sem que seja necessário alterar o código-fonte da biblioteca. Assim, uma proposta nova pode ser executada e analisada no mesmo ambiente que os componentes nativos, com acesso a recursos como controle de sementes, repetição de execuções, histórico, métricas, visualizações e persistência.
+
+A integração segue contratos pequenos e explícitos. Para o MOP, o contrato central é avaliar uma matriz de soluções e devolver seus objetivos. Para o MOEA, o contrato central é implementar a busca que o experimento aciona; para aproveitar plenamente as ferramentas de histórico, o algoritmo também fornece a população final e as trajetórias que produziu.
+
+\subsection{Contrato de extensão}
+\label{subsec:mb-contrato-extensao}
+
+Os dois pontos de extensão têm responsabilidades diferentes:
+
+\begin{itemize}
+    \item \textbf{MOP:} herda de \code{mb.mops.BaseMop}, declara o número de objetivos e variáveis de decisão, define seus limites e implementa \code{evaluation(X)}. O método devolve um dicionário cuja chave \code{"F"} contém a matriz de objetivos; problemas com restrições também podem devolver a matriz \code{"G"}. O método \code{ps(n)} é opcional para a avaliação básica, mas fornece amostras do conjunto de Pareto e pode ser utilizado no fluxo de calibração do problema.
+    \item \textbf{MOEA:} herda de \code{mb.moeas.BaseMoea} e implementa \code{evaluation()}, ponto de entrada da busca chamado pelo ciclo \code{exp.run()}. O algoritmo pode usar os recursos da classe-base, como o gerador aleatório associado à semente da execução e o método \code{evaluation\_benchmark(X)} para avaliar candidatos. Para integração completa com o histórico, devolve a população final e, preferencialmente, as populações e trajetórias de cada geração.
+\end{itemize}
+
+Portanto, a extensão não exige que o usuário reimplemente experimentos, persistência ou análise. Ele fornece a lógica específica do problema ou da busca e deixa ao MoeaBench a coordenação do protocolo e o tratamento dos resultados.
+
+\subsection{Definição de um problema customizado}
+\label{subsec:mb-plugin-mop}
+
+O exemplo a seguir implementa um problema biobjetivo com dez variáveis de decisão. A função \code{evaluation(X)} recebe várias soluções em forma matricial e devolve uma linha de objetivos para cada linha de entrada. Como o exemplo também conhece analiticamente o conjunto de Pareto, implementa \code{ps(n)}, que permite amostrá-lo e usar a calibração do problema.
+
+\begin{lstlisting}[style=pythoncode,caption={MOP customizado com avaliação vetorizada e conjunto de Pareto amostrável.},label={lst:mb-custom-mop}]
+import numpy as np
+import moeabench as mb
+
+class MyProblem(mb.mops.BaseMop):
+    def __init__(self):
+        super().__init__(M=2, N=10)
+        self.name = "MyProblem"
+        self.xl = np.zeros(self.N)
+        self.xu = np.ones(self.N)
+
+    def evaluation(self, X):
+        X = np.atleast_2d(X)
+        f1 = X[:, 0]
+        g = 1.0 + 9.0 * np.mean(X[:, 1:], axis=1)
+        f2 = g * (1.0 - np.sqrt(f1 / g))
+        return {"F": np.column_stack([f1, f2])}
+
+    def ps(self, n):
+        t = np.linspace(0.0, 1.0, n)
+        rest = np.zeros((n, self.N - 1))
+        return np.column_stack([t, rest])
+\end{lstlisting}
+
+O requisito mínimo para a avaliação é que \code{F} tenha formato compatível com o lote recebido: cada linha corresponde a uma solução e cada coluna a um objetivo. Quando o problema possui restrições, a matriz \code{G} pode acompanhar \code{F}. A amostragem \code{ps(n)} não substitui a avaliação; ela descreve soluções do conjunto de Pareto e habilita o fluxo de calibração do problema.
+
+\subsection{Definição de um algoritmo customizado}
+\label{subsec:mb-plugin-moea}
+
+Um MOEA customizado encapsula a lógica de busca dentro de \code{evaluation()}. O esqueleto abaixo realiza busca aleatória respeitando os limites do problema. Em cada geração, ele avalia uma população e separa soluções não dominadas das dominadas. Embora simples, o exemplo demonstra o formato de resultados que permite ao framework construir o histórico e disponibilizar as populações às ferramentas de análise.
+
+\begin{lstlisting}[style=pythoncode,caption={MOEA customizado que registra a população e sua decomposição por dominância.},label={lst:mb-custom-moea}]
+import numpy as np
+import moeabench as mb
+
+class RandomSearchMoea(mb.moeas.BaseMoea):
+    def __init__(self, population=100, generations=300, seed=None):
+        super().__init__(population=population,
+                         generations=generations,
+                         seed=seed)
+        self.name = "RandomSearchMoea"
+
+    def evaluation(self):
+        mop = self.get_problem()
+        F_gens = []
+        X_gens = []
+        hist_F_nd = []
+        hist_X_nd = []
+        hist_F_dom = []
+        hist_X_dom = []
+
+        for _ in range(self.get_generations() + 1):
+            X = self.rng.uniform(
+                mop.xl, mop.xu,
+                size=(self.get_population(), self.get_N())
+            )
+            F = self.evaluation_benchmark(X)["F"]
+            nd_mask = mb.tools.nondominated_mask(F)
+
+            F_gens.append(F)
+            X_gens.append(X)
+            hist_F_nd.append(F[nd_mask])
+            hist_X_nd.append(X[nd_mask])
+            hist_F_dom.append(F[~nd_mask])
+            hist_X_dom.append(X[~nd_mask])
+
+        F_final = F_gens[-1]
+        return (F_gens, X_gens, F_final,
+                hist_F_nd, hist_X_nd,
+                hist_F_dom, hist_X_dom)
+\end{lstlisting}
+
+O retorno organiza sete componentes: objetivos e variáveis por geração, objetivos da população final, objetivos e variáveis não dominados por geração e objetivos e variáveis dominados por geração. Esse formato detalhado alimenta as ferramentas que inspecionam a trajetória e a estrutura das populações. Para um plugin mais simples, a documentação da API também descreve retornos mínimos; o registro das trajetórias é recomendado quando se deseja a integração com o histórico.
+
+\subsection{Execução e integração com as ferramentas nativas}
+\label{subsec:mb-execucao-plugins}
+
+Depois de definidos os componentes, o fluxo de uso é o mesmo de um experimento com MOP e MOEA nativos: atribuem-se as instâncias ao experimento, executa-se o protocolo e aplicam-se as ferramentas de análise. O exemplo inclui dez repetições e usa \code{mb.view.history(exp)} para visualizar a evolução do desempenho do plugin.
+
+\begin{lstlisting}[style=pythoncode,caption={Execução conjunta de MOP e MOEA customizados.},label={lst:mb-custom-execution}]
+mop = MyProblem()
+
+moea = RandomSearchMoea(
+    population=260,
+    generations=600,
+    seed=42
+)
+
+exp = mb.experiment()
+exp.mop = mop
+exp.moea = moea
+exp.run(repeat=10)
+
+mb.view.history(exp)
+\end{lstlisting}
+
+O plugin, portanto, não fica isolado em um script próprio: ao obedecer ao contrato, participa do mesmo ciclo de execução, comparação, visualização, diagnóstico e persistência dos componentes nativos. Isso permite avaliar contribuições novas sem alterar a biblioteca e sem criar uma infraestrutura paralela de análise.

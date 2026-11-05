@@ -1,0 +1,34 @@
+\section{Estrutura de dominância e qualidade das populações}\label{sec:mbex08}
+
+Duas populações podem ter tamanhos semelhantes e, mesmo assim, apresentar estruturas de qualidade muito diferentes. Quantas soluções pertencem à melhor frente? Como varia a qualidade das soluções dentro dela? E como os algoritmos se comparam quando suas soluções competem diretamente? O exemplo responde a essas perguntas por meio dos \emph{ranks de dominância} e dos gráficos \MBapi{strata} e \MBapi{tiers}.
+
+Um \emph{rank de dominância} indica a camada à qual uma solução pertence: \textbf{rank 1} reúne soluções não dominadas; removidas essas soluções, as não dominadas entre as restantes formam o \textbf{rank 2}, e assim sucessivamente. Em cada uma das dez execuções de NSGA-III e SPEA2, analisamos a população da geração de índice 10, ainda no início da busca.
+
+\begin{lstlisting}[style=MoeaBenchPython,caption={Ranks, distribuição de qualidade e comparação entre algoritmos.},label={lst:mbex08}]
+g = 10
+ranks = mb.stats.ranks(exp1, exp2, gen=g)
+ind = mb.stats.strata(exp1, exp2, gen=g,
+                      mode='individual')
+coll = mb.stats.strata(exp1, exp2, gen=g,
+                       mode='collective')
+tiers = mb.stats.tiers(exp1, exp2, gen=g)
+ind.report(); coll.report(); tiers.report()
+mb.view.strata(ind); mb.view.strata(coll)
+mb.view.tiers(tiers)
+\end{lstlisting}
+
+No gráfico \texttt{individual}, a palavra \emph{mérito} designa a qualidade calculada para \textbf{cada solução isoladamente}: neste caso, o hypervolume que aquele ponto domina por si só, segundo a referência utilizada no cálculo. Valores maiores significam que a solução individual alcança uma região dominada maior. A caixa representa os 50\% centrais desses valores, a linha interna indica a mediana e a largura informa quantas soluções ocupam o rank. É, portanto, um modo de observar simultaneamente quantidade de soluções e distribuição de qualidade.
+
+\MBfiguraLarga{example_08_01_strata}{Distribuição do hypervolume individual por rank: frequência de soluções, mediana e quartis.}{ex08-individual}
+
+O relatório de \MBapi{ind.report()} informa que o rank 1 contém, em média, \textbf{91 soluções} do NSGA-III e \textbf{99} do SPEA2 por execução. As medianas de mérito individual são \textbf{0,3811} e \textbf{0,3962}. Na geração examinada, o SPEA2 mantém uma parcela maior da população em sua primeira frente e seus pontos desse rank apresentam qualidade individual mediana um pouco maior.
+
+O gráfico \texttt{collective} muda a unidade de observação: agora o HV é calculado para \textbf{o conjunto de soluções de um rank em cada execução}. Uma frente com muitas soluções bem distribuídas pode cobrir uma região maior do que seria sugerido pela qualidade de qualquer ponto isolado. As caixas mostram, assim, como a qualidade do conjunto varia entre as dez repetições. Para o rank 1, as medianas registradas em \MBapi{coll.report()} foram \textbf{0,9687} no NSGA-III e \textbf{0,9837} no SPEA2.
+
+\MBfiguraLarga{example_08_02_strata}{Hypervolume de cada rank tomado como conjunto, com dispersão entre execuções.}{ex08-collective}
+
+Resta a pergunta competitiva: \emph{o que acontece quando reunimos as soluções dos dois algoritmos e recalculamos a dominância?} O método \MBapi{mb.stats.tiers()} faz essa comparação conjunta. O relatório indica \textbf{sete ranks globais}; no rank 1 dessa competição, \textbf{84,0\%} das posições pertencem ao SPEA2 e \textbf{16,0\%} ao NSGA-III.
+
+\MBfigura{example_08_03_tiers}{Distribuição percentual das soluções dos dois algoritmos em cada rank global de dominância.}{ex08-tiers}
+
+O resultado responde à pergunta inicial em três níveis: o SPEA2 reúne mais soluções em sua primeira frente individual, apresenta ligeira vantagem de qualidade mediana e ocupa a maior parte do primeiro rank quando as buscas competem diretamente. O gráfico adicional de distribuição de ranks está preservado no pacote de resultados.

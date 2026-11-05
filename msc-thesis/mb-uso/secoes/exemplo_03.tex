@@ -1,0 +1,16 @@
+\section{Dominância de Pareto e evolução das soluções}\label{sec:mbex03}
+
+Quais soluções constituem a frente de Pareto aproximada e como ela muda durante a busca? Um NSGA-III é executado por 100 gerações no DTLZ2 com três objetivos e população de 100 indivíduos. A API permite separar soluções não dominadas e dominadas e consultar a frente registrada em uma geração anterior.
+
+\begin{lstlisting}[style=MoeaBenchPython,caption={Seleção por dominância e por geração.},label={lst:mbex03}]
+exp1.run()
+print(len(exp1.non_dominated()), len(exp1.dominated()))
+mb.view.topology(exp1.front(), exp1.non_front())
+mb.view.topology(exp1.front(5), exp1)
+\end{lstlisting}
+
+Uma solução é \emph{dominada} se existe outra tão boa ou melhor em todos os objetivos e estritamente melhor em pelo menos um. A consulta \MBapi{len(exp1.non_dominated())} retorna \textbf{100} soluções na frente final; \MBapi{len(exp1.dominated())} retorna \textbf{zero}. Portanto, nessa geração, as 100 alternativas são mutuamente não dominadas segundo os valores encontrados.
+
+A Figura~\ref{fig:mbex03-convergence} responde à pergunta temporal. Ao comparar \MBapi{exp1.front(5)} com a frente final, vemos o deslocamento das soluções em direção à superfície teórica. É uma forma direta de acompanhar a convergência: a filtragem por dominância seleciona \emph{quais} soluções examinar, enquanto o índice da geração seleciona \emph{quando} observá-las.
+
+\MBfigura{example_03_02_topology}{Comparação entre a frente da geração de índice 5 e a frente final.}{ex03-convergence}

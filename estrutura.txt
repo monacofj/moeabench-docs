@@ -1,0 +1,48 @@
+* Título
+
+* Resumo
+
+* Introdução
+
+  Aqui entra contextualização de MOP, MaOP e MOEA como contextualizacao, possivelmente aproveitando a narrativa da dissertação.
+  Falar do MoeaBench como um framework analitco e destacar suas características e sua contribuição.
+  Daí, fazer a distinção sobre optimization (OPT) e decision making (DM)
+  E discorrer sobre isso como uma lacuna
+  E propor estender o MoeaBench para isso
+  Daí, apresentar a questão de pesquisa necessária para isso e sua contribuição para o estado da arte.
+  Como isso se alinha com as linhas de pesquisa do ICMC e do grupo, continuação do mestrado, publicações em andamento.
+
+    * Objetivo
+
+       Resumir o Objetivo
+
+       Destacar questão de pesquisa (qual o desafio em termos de conhecimento)
+
+ * Revisão
+
+    * Decision making em MOEA
+
+    Utilizar como referencias as sugeridas em readings/Review-N.md
+
+    * MoeaBench
+    
+    Explicar muito desnsa e sucintamente o MoeaBench
+    Discorrer como incorporar DM ajudaria, ressaltando a perspectiva de framework analítico que orquestra tools e bibliotecas e abstrai para a análise; agora abstrair para o decision maker.
+    Complementar com especialmente para problemas discretos
+
+* Metodologia
+
+    Revisão do estado da arte em DM para MOP e MaOP e ferramentas, com o intuitito de identificar recursos existentes e lacunas.
+    Elaborar sobre a pesqusia para enfrentar a questão de pesqusia (quando a definirmos)
+    Falar sobre a implementaçao junto ao existente MoeaBench
+    Pensar em procedimentos de teste
+
+* Contribuiçes
+
+    Resumir aqui as contribuiçoes esperadas
+    Lembrar de reprodutibilidade, interpretabilidade (inclusive para especialistas do domínio de aplicação em formação em otimização)
+    Aplicar as mesmas facilidades para open science, open soruce
+
+* Referências
+
+    

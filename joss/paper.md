@@ -61,9 +61,11 @@ Reproducibility is supported throughout the experimental lifecycle. Deterministi
 
 # Research impact statement
 
-MoeaBench has been developed as part of a research program on evolutionary multi-objective optimization. The public repository provides example analyses, documented benchmark problems, test procedures, calibration scripts, and reference data for examining numerical behavior. Its analytical workflow supports repeated-run evaluation and inspection of convergence and population structure, rather than being limited to a single demonstration.
+Development of MoeaBench began in 2024 as part of research on the experimental evaluation of multi-objective evolutionary algorithms. The framework became the central software artifact of Fernando Ferreira da Silva's 2026 master's dissertation at the University of São Paulo [@silva2026moeabench]. The dissertation documents its architecture and demonstrates its application to experimental studies involving benchmark problems, repeated stochastic runs, performance indicators, statistical comparisons, population structure analysis, and integrated reporting.
 
-These materials provide a reproducible foundation for scientific use, but a JOSS submission must also substantiate actual research impact. Before submission, this section must identify the research studies or publicly inspectable experimental artifacts that have used MoeaBench, with citations or stable links, and distinguish internal development validation from independent adoption. No unverified claim of external users, published impact, or comparative performance is made here.
+MoeaBench is also being used by researchers from other local research groups to organize and analyze multi-objective optimization experiments. Its extensible architecture allows researchers to introduce new problems and algorithms while retaining common experimental procedures and analytical methods. The ability to preserve configurations, execution histories, numerical references, and scientific metadata supports collaborative research, independent reanalysis, and the comparison of experimental results.
+
+The public repository provides executable examples, benchmark implementations, automated tests, and architectural documentation that support adoption and further development. Community participation is reflected in external contributions, including a merged pull request addressing mutation-rate behavior, as well as proposals to improve example validation and extend the available benchmark suites. Together, these activities demonstrate the framework's research use and its development as a reusable infrastructure for experimental studies in multi-objective optimization.
 
 # AI usage disclosure
 

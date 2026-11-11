@@ -10,7 +10,7 @@ Fontes LaTeX da dissertação de Fernando Ferreira da Silva, adaptados ao padrã
 - `apendices/calibracao/` — apêndice de calibração, imagens capturadas e gerador a partir do relatório HTML do MoeaBench.
 - `figuras/benchmarks/` e `figuras/moeabench/` — gráficos incorporados aos capítulos gerais.
 - `referencias.bib` — bibliografia.
-- `USPSC-classe/`, `USPSC-img/`, `USPSC-unidades.tex` e demais arquivos `USPSC-*` — recursos da classe institucional, preservados para compatibilidade.
+- `USPSC-classe/`, `USPSC-img/`, `USPSC-unidades.tex` e `USPSC-pre-textual-ICMC.tex` — arquivos estritamente necessários do modelo USPSC/ICMC. O seletor de unidade aceita apenas `ICMC`.
 
 ## Compilação
 
@@ -52,6 +52,12 @@ O gerador requer Python, `beautifulsoup4` e `playwright`, com navegador Chromium
 ## Antes do depósito
 
 Conferir `pretextuais/dados.tex`: título, autor, orientador, eventual coorientador, Cutter, data e dados institucionais; `pretextuais/resumo.tex` e `pretextuais/abstract.tex`: textos e palavras-chave. Substituir `pretextuais/ficha.pdf` pela ficha catalográfica definitiva quando disponível, e verificar a necessidade de folha de aprovação conforme instruções da instituição.
+
+## Critério de limpeza
+
+Apenas os arquivos necessários à dissertação e à sua reconstrução foram mantidos. Foram retirados o inventário de siglas em XLSX, a bibliografia demonstrativa, tutoriais, figuras e formulários de exemplo da distribuição USPSC, uma variante não utilizada da classe, estilos bibliográficos alternativos e 15 gráficos gerais de MoeaBench não referenciados no texto. A versão ativa usa o estilo `USPSC-classe/abntex2-alf-USPSC.bst`; as imagens `USPSC-img/CapaICMC.jpg` e `USPSC-img/USPSC-PaginaEmBranco.jpg` permanecem porque são utilizadas pela classe e pela capa. A ficha atual em `pretextuais/ficha.pdf` permanece no projeto até sua substituição pela oficial.
+
+As imagens que permanecem em `figuras/moeabench/` são as sete efetivamente chamadas por `capitulos/mb.tex`. Os gráficos específicos de uso e FAIR permanecem junto aos respectivos capítulos. Diretórios sem arquivos versionados não aparecem no Git.
 
 ## Histórico da organização
 

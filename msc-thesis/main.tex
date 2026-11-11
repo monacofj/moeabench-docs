@@ -131,14 +131,9 @@ brazil
 % Capa e folha de rosto ICMC
 \include{pretextuais/capa}
 \AddToShipoutPicture{\BackgroundBranco}
-% Página em branco removida para reduzir folhas vazias no PDF digital.
-% \includepdf{USPSC-TA-PreTextual/USPSC-PaginaEmBranco.pdf}
 \imprimirfolharostocar*
 
-% Ficha catalográfica: substitua pelo PDF definitivo da biblioteca quando receber.
-% Para usar a ficha definitiva, salve como fichacatalografica.pdf e descomente:
-% \includepdf{fichacatalografica.pdf}
-% Por enquanto, usa o modelo do pacote USPSC.
+% Ficha catalográfica: substitua pretextuais/ficha.pdf pela versão oficial antes do depósito.
 \includepdf[pages=1]{pretextuais/ficha.pdf}
 
 % Folha de rosto adicional do ICMC
@@ -147,13 +142,7 @@ brazil
 \clearpage
 
 \clearpage
-% Folha de aprovação: normalmente entra depois da defesa. Para depósito, pode permanecer comentada.
-% \includepdf{folhadeaprovacao.pdf}
 
-% Elementos opcionais: descomente se desejar preencher.
-% \include{USPSC-TA-PreTextual/USPSC-Dedicatoria}
-% \include{USPSC-TA-PreTextual/USPSC-Agradecimentos}
-% \include{USPSC-TA-PreTextual/USPSC-Epigrafe}
 
 % Resumo e abstract adaptados a partir do main original
 \data{Julho de 2026}
@@ -184,13 +173,11 @@ brazil
 \include{capitulos/review}
 \include{capitulos/benchmarks}
 \include{capitulos/mb}
-%\include{capitulos/mb-functions}
 
 \chapter{Exemplos de uso}
 A seguir alguns exemplos de casos de uso do pacote MoeaBench.
 \input{capitulos/uso/conteudo}
 
-%\include{capitulos/fair}
 
 
 \chapter{Métricas FAIR}
@@ -215,8 +202,5 @@ Ferramentas auxiliares de assistência por IA foram utilizadas neste projeto sob
 
 \bibliography{referencias}
 
-% Apêndices/anexos opcionais do modelo USPSC. Descomente se for usar.
-% \include{USPSC-TA-PosTextual/USPSC-Apendices}
-% \include{USPSC-TA-PosTextual/USPSC-Anexos}
 
 \end{document}

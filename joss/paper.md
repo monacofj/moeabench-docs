@@ -69,7 +69,7 @@ The public repository provides executable examples, benchmark implementations, a
 
 # AI usage disclosure
 
-OpenAI ChatGPT (GPT-6) was used to assist in preparing this initial manuscript and the associated JOSS submission checklist. The MoeaBench repository also discloses earlier AI assistance with maintenance, defect detection, code auditing, test automation, and documentation. Before submission, the authors will verify and complete the inventory of tools and model versions, specify the nature of assistance for each activity, and document their human review and validation of AI-assisted outputs. Scientific conception, architectural decisions, authorship, and responsibility for accuracy remain with the human contributors.
+AI assistance tools (OpenAI Codex/GPT-5-Codex, Google Antigravity/Gemini 3, and ChatGPT/GPT-6) were used under the authors' supervision for repository maintenance, code refactoring, defect detection, code auditing, test automation, documentation refinement, and manuscript preparation. The human authors remain fully responsible for the intellectual work, scientific and architectural decisions, and overall software development.
 
 # Acknowledgements
 

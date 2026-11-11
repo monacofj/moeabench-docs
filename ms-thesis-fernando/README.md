@@ -1,6 +1,6 @@
 # Dissertação de mestrado — MoeaBench
 
-Fontes LaTeX da dissertação de Fernando Ferreira da Silva, adaptados ao padrão USPSC/ICMC. O arquivo principal é `main.tex`. Execute os comandos a partir de `msc-thesis/`.
+Fontes LaTeX da dissertação de Fernando Ferreira da Silva, adaptados ao padrão USPSC/ICMC. O arquivo principal é `main.tex`. Execute os comandos a partir de `ms-thesis-fernando/`.
 
 ## Estrutura
 
@@ -23,7 +23,7 @@ sudo apt install latexmk texlive-latex-recommended texlive-latex-extra texlive-l
 Os arquivos `abntex2cite.sty`, `abntex2abrev.sty` e `abntex2-options.bib` são distribuídos junto ao `main.tex`, portanto **não exigem** a instalação de `texlive-publishers`. O pacote `texlive-lang-portuguese` fornece o suporte ao idioma português brasileiro. O projeto utiliza português e inglês, sem exigir módulos de francês ou espanhol. O alvo `make check` detecta previamente arquivos LaTeX ausentes e informa como instalar o conjunto de dependências, antes de iniciar a compilação.
 
 ```sh
-cd msc-thesis
+cd ms-thesis-fernando
 make check    # verifica ferramentas e pacotes LaTeX antes da compilação
 make          # compilação do PDF main.pdf
 make clean    # remove auxiliares do LaTeX, não as figuras nem os fontes
@@ -41,7 +41,7 @@ A seção de uso é composta por `capitulos/uso/conteudo.tex` e `secoes/exemplo_
 
 O capítulo FAIR usa `capitulos/fair/conteudo.tex`, `fair-v2.tex` e exemplos numerados em `secoes/`. A revisão acadêmica foi produzida com dados do MoeaBench v0.16.1; as onze figuras dos exemplos 11–14 foram coletadas experimentalmente, e o exemplo 18 não utiliza figura. Os valores e arquivos gráficos foram preservados.
 
-O apêndice reúne evidências do relatório `calibration/audit_report.html` da calibração MoeaBench v0.14.0 (quatro problemas e 16 imagens). A assinatura SHA-256 do HTML original encontra-se em `apendices/calibracao/audit_report-origem.sha256`. Para regenerá-lo, obtenha esse HTML original e execute da raiz `msc-thesis/`:
+O apêndice reúne evidências do relatório `calibration/audit_report.html` da calibração MoeaBench v0.14.0 (quatro problemas e 16 imagens). A assinatura SHA-256 do HTML original encontra-se em `apendices/calibracao/audit_report-origem.sha256`. Para regenerá-lo, obtenha esse HTML original e execute da raiz `ms-thesis-fernando/`:
 
 ```sh
 python3 apendices/calibracao/gerar_mb_pendice.py --source /caminho/para/calibration/audit_report.html --no-preview

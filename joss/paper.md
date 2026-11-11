@@ -73,6 +73,6 @@ AI assistance tools (OpenAI Codex/GPT-5-Codex, Google Antigravity/Gemini 3, and 
 
 # Acknowledgements
 
-Funding sources, contributor acknowledgements, and any relevant conflict-of-interest declarations will be verified and completed before submission.
+The authors thank Luis Aires for his contributions to the MoeaBench codebase, particularly improvements to mutation-rate handling, and the open-source community members who contributed suggestions, issue reports, and feedback throughout the project's development.
 
 # References

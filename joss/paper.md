@@ -7,15 +7,15 @@ tags:
   - benchmarking
   - reproducible research
 authors:
-  - name: Francisco José Monaco
+  - name: Fernando Ferreira da Silva
     affiliation: 1
-    corresponding: true
-  - name: A. C. B. Delbem
+  - name: Alexandre Cláudio Botazzo Delbem
     affiliation: 1
   - name: Abraham Kuruvilla
     affiliation: 2
-  - name: Fernando Ferreira da Silva
+  - name: Francisco José Monaco
     affiliation: 1
+    corresponding: true
 affiliations:
   - name: Institute of Mathematical and Computer Sciences, University of São Paulo, Brazil
     index: 1
@@ -27,17 +27,19 @@ bibliography: paper.bib
 
 # Summary
 
-Multi-objective optimization investigates problems in which improving one criterion may worsen another. Evolutionary algorithms can generate sets of candidate solutions that represent different compromises, but comparing algorithms requires more than inspecting a final set or a single performance score. Researchers must organize repeated stochastic runs, interpret measurements across problem settings, inspect how populations evolve, and preserve the experimental context needed to reproduce their conclusions.
+Comparative studies of multi-objective evolutionary algorithms (MOEAs) depend on stochastic experiments whose results are sensitive to randomization, normalization, reference points, and the computing environment. MoeaBench is an extensible Python framework that provides a higher-level abstraction for designing, executing, and analyzing these experiments. It orchestrates established optimization and scientific computing libraries through a unified interface, allowing researchers to focus on experimental design and interpretation while reducing repetitive, error-prone programming and implicit implementation choices that can compromise reproducibility and comparability.
 
-MoeaBench is an open-source Python framework designed for these analytical tasks. It combines configurable optimization experiments with performance metrics, statistical comparisons, diagnostic reports, and spatial and temporal visualizations. Its analytical interfaces accept structured experimental objects and connect numerical results to their underlying populations, runs, and metadata. The goal is to help researchers move from raw optimization output to documented, inspectable evidence without having to reconstruct the same analysis pipeline for every experiment.
+The framework systematically manages random seeds, normalization scales, reference points, and calibrated baselines to establish consistent evaluation conditions and support reproducibility and comparability across studies. It records experimental configurations and results, while environment verification and numerical stability checks help identify discrepancies arising from differences in runtime environments, library versions, and numerical implementations.
+
+Its data model organizes experiments into independent runs and successive populations, connecting performance metrics, statistical comparisons, visualizations, and explanatory reports to their experimental context. MoeaBench provides implementations of classical benchmark problems and interfaces to established evolutionary algorithms. Through explicit plugin contracts, researchers can incorporate their own problems and algorithms without modifying the framework's source code. Together, these capabilities support systematic, transparent, and interpretable experimental research in multi-objective optimization.
 
 # Statement of need
 
-Evolutionary multi-objective optimization has a substantial ecosystem of algorithms, test problems, and performance indicators. Nevertheless, experimental findings can be difficult to compare when each research group independently implements data extraction, aggregation, reference construction, normalization, visualization, and statistical evaluation. These choices are scientifically consequential: even an established indicator may be misleading if its reference points, scales, or evaluation conditions are not explicit.
+Research on multi-objective evolutionary algorithms (MOEAs) relies on controlled comparisons across benchmark problems, algorithm configurations, and repeated independent runs. The validity of these comparisons depends on methodological choices extending beyond the algorithms themselves, including random seed management, reference fronts, normalization scales, performance indicators, statistical procedures, and computing environments. These choices can substantially affect experimental conclusions. For example, hypervolume values computed using different reference points may lead to inconsistent comparisons, while changes in numerical libraries can alter optimization trajectories even under identical algorithm configurations.
 
-MoeaBench addresses the need for a coherent analysis-oriented workflow. Its intended users include researchers who develop optimization algorithms, evaluate their behavior on benchmark problems, or apply multi-objective optimization to scientific and engineering tasks. The framework treats replicated executions and the evolution of solution populations as first-class data, so that convergence, structural properties, and variation between runs can be examined in context. It also provides reusable interfaces for integrating custom problems and algorithms.
+Conducting such experiments typically requires coordinating optimization engines, benchmark implementations, data collection, metric computation, statistical analysis, and visualization. When implemented through separate, experiment-specific scripts, these procedures introduce opportunities for programming errors, inconsistent conventions, and undocumented assumptions. Their consequences include difficulties in reproducing published results, identifying the sources of numerical discrepancies, and comparing findings across independent studies. These challenges become particularly relevant in many-objective optimization, where high-dimensional objective spaces increase computational costs and complicate performance assessment.
 
-Rather than introducing a new optimizer as its main contribution, MoeaBench emphasizes the reproducible analysis and interpretation of optimization experiments.
+Addressing these requirements calls for a unified experimental abstraction that systematically manages execution conditions, preserves provenance, and establishes common evaluation procedures. Such an abstraction must also accommodate new optimization problems and algorithms through well-defined extension interfaces, allowing researchers to investigate original methods under consistent experimental protocols. By making methodological choices explicit and connecting experimental data to statistical analysis and interpretation, this approach supports reproducible, comparable, and auditable research.
 
 # State of the field
 

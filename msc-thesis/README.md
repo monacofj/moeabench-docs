@@ -1,0 +1,47 @@
+# Dissertação de mestrado — MoeaBench
+
+Fontes LaTeX da dissertação de Fernando Ferreira da Silva, adaptados ao padrão USPSC/ICMC. O arquivo principal é `main.tex`. Execute os comandos a partir de `msc-thesis/`.
+
+## Estrutura
+
+- `main.tex` — documento principal, ordem dos capítulos e configuração da classe USPSC.
+- `pretextuais/` — dados institucionais (`dados.tex`), capa, resumo, abstract e ficha catalográfica em uso.
+- `capitulos/` — capítulos principais; `capitulos/uso/` e `capitulos/fair/` contêm seus próprios arquivos, seções e figuras dos exemplos.
+- `apendices/calibracao/` — apêndice de calibração, imagens capturadas e gerador a partir do relatório HTML do MoeaBench.
+- `figuras/benchmarks/` e `figuras/moeabench/` — gráficos incorporados aos capítulos gerais.
+- `referencias.bib` — bibliografia.
+- `USPSC-classe/`, `USPSC-img/`, `USPSC-unidades.tex` e demais arquivos `USPSC-*` — recursos da classe institucional, preservados para compatibilidade.
+
+## Compilação
+
+Requer distribuição TeX com classe `memoir`, pacotes ABNT/abnTeX2, BibTeX e `latexmk`.
+
+```sh
+cd msc-thesis
+make          # equivalente a latexmk -pdf main.tex
+make clean    # remove auxiliares do LaTeX, não as figuras nem os fontes
+```
+
+O PDF de leitura `main.pdf` é um **artefato gerado** e não é versionado. Imagens PDF presentes em subpastas são **fontes gráficas** e permanecem versionadas. Não mova arquivos `USPSC-*` sem rever dependências da classe, que usa caminhos institucionais.
+
+## Capítulos integrados
+
+A seção de uso é composta por `capitulos/uso/conteudo.tex` e `secoes/exemplo_*.tex`; seu preâmbulo define macros para as figuras `capitulos/uso/figuras/`.
+
+O capítulo FAIR usa `capitulos/fair/conteudo.tex`, `fair-v2.tex` e exemplos numerados em `secoes/`. A revisão acadêmica foi produzida com dados do MoeaBench v0.16.1; as onze figuras dos exemplos 11–14 foram coletadas experimentalmente, e o exemplo 18 não utiliza figura. Os valores e arquivos gráficos foram preservados.
+
+O apêndice reúne evidências do relatório `calibration/audit_report.html` da calibração MoeaBench v0.14.0 (quatro problemas e 16 imagens). A assinatura SHA-256 do HTML original encontra-se em `apendices/calibracao/audit_report-origem.sha256`. Para regenerá-lo, obtenha esse HTML original e execute da raiz `msc-thesis/`:
+
+```sh
+python3 apendices/calibracao/gerar_mb_pendice.py --source /caminho/para/calibration/audit_report.html --no-preview
+```
+
+O gerador requer Python, `beautifulsoup4` e `playwright`, com navegador Chromium instalado; escreve arquivos em `apendices/calibracao/`. **Atenção:** a regeneração sobrescreve os arquivos TeX e figuras do apêndice; examine o diff antes de efetivar mudanças. A prévia opcional pressupõe saída na estrutura padrão.
+
+## Antes do depósito
+
+Conferir `pretextuais/dados.tex`: título, autor, orientador, eventual coorientador, Cutter, data e dados institucionais; `pretextuais/resumo.tex` e `pretextuais/abstract.tex`: textos e palavras-chave. Substituir `pretextuais/ficha.pdf` pela ficha catalográfica definitiva quando disponível, e verificar a necessidade de folha de aprovação conforme instruções da instituição.
+
+## Histórico da organização
+
+A reorganização em `refactor/msc-thesis-latex-structure` separou capítulos, pré-textuais e apêndice; consolidou pastas gráficas gerais; removeu um PDF compilado versionado e instruções de instalação redundantes. O conteúdo científico dos capítulos e os arquivos internos da classe USPSC não foram modificados.

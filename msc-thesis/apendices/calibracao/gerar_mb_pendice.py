@@ -131,7 +131,7 @@ def make_tex(items: list[dict], methodology: list[dict], headline: str, preface:
 
 
 def write_package(outdir:Path, items:list[dict],methods:list[dict],headline:str,preface:str):
-    (outdir/'preambulo.tex').write_text(r'''% mb-pendice/preambulo.tex -- incluir antes de \begin{document}.
+    (outdir/'preambulo.tex').write_text(r'''% apendices/calibracao/preambulo.tex -- incluir antes de \begin{document}.
 \usepackage{graphicx}
 \usepackage{pdflscape}
 \usepackage{float}
@@ -140,38 +140,16 @@ def write_package(outdir:Path, items:list[dict],methods:list[dict],headline:str,
   \begin{landscape}
   \begin{figure}[H]
     \centering
-    \includegraphics[width=0.99\linewidth,height=0.79\textheight,keepaspectratio]{mb-pendice/figuras/#1}%
+    \includegraphics[width=0.99\linewidth,height=0.79\textheight,keepaspectratio]{apendices/calibracao/figuras/#1}%
     \caption{#2}\label{fig:mbpendice:#3}
   \end{figure}
   \end{landscape}%
 }
 ''',encoding='utf8')
-    (outdir/'conteudo.tex').write_text('% Inserir no corpo da monografia, após iniciar o apêndice.\n\\input{mb-pendice/mb-apendice.tex}\n',encoding='utf8')
+    (outdir/'conteudo.tex').write_text('% Inserir no corpo da monografia, após iniciar o apêndice.\n\\input{apendices/calibracao/mb-apendice.tex}\n',encoding='utf8')
     (outdir/'mb-apendice.tex').write_text(make_tex(items,methods,headline,preface),encoding='utf8')
     nfig=len(methods)+sum(len(x['blocks']) for x in items)
-    (outdir/'LEIA-ME.md').write_text(f'''# Apêndice de calibração clínica MoeaBench
 
-O material foi gerado a partir de `calibration/audit_report.html` do repositório MoeaBench.
-Relatório original: **{headline}**.
-Problemas identificados: **{len(items)}**. Imagens capturadas: **{nfig}**.
-
-## Instalação na monografia
-
-Copie o diretório completo `mb-pendice/` ao lado de `main.tex`.
-No preâmbulo, acrescente: `\\input{{mb-pendice/preambulo}}`.
-No corpo, após o comando `\\appendix` ou dentro do ambiente de apêndices que sua classe define:
-
-```latex
-\\chapter{{Relatório de calibração clínica do MoeaBench}}
-\\input{{mb-pendice/conteudo}}
-```
-
-O preâmbulo usa `pdflscape`, para permitir leitura das matrizes amplas em páginas A4 na horizontal.
-As legendas identificam cada problema e tipo de informação; resultados não foram recalculados.
-Os arquivos `figuras/*.png` são capturas do HTML renderizado, incluindo as cores e os gráficos Plotly.
-
-Para reconstruir, execute o script `gerar_mb_pendice.py` a partir do HTML original.
-''',encoding='utf8')
 
 
 def compile_preview(outdir:Path):
@@ -182,16 +160,16 @@ def compile_preview(outdir:Path):
 \usepackage[brazil]{babel}
 \usepackage{geometry}
 \geometry{margin=2.6cm}
-\input{mb-pendice/preambulo}
+\input{apendices/calibracao/preambulo}
 \begin{document}
 \tableofcontents
 \appendix
 \chapter{Relatório de calibração clínica do MoeaBench}
-\input{mb-pendice/conteudo}
+\input{apendices/calibracao/conteudo}
 \end{document}
 '''
-    parent=outdir.parent
-    base=parent/'mb-pendice-previa'
+    parent=outdir.resolve().parents[1]  # raiz da monografia (saida: apendices/calibracao)
+    base=parent/'calibracao-previa'
     src=base.with_suffix('.tex')
     src.write_text(tex,encoding='utf8')
     for run in range(2):
@@ -334,7 +312,7 @@ def build_package(src:Path, target:Path, *, chrome:str|None=None, plotly_timeout
 def main():
     ap=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--source',type=Path,default=default_source(),help='caminho do audit_report.html')
-    ap.add_argument('--output',type=Path,default=Path.cwd()/'mb-pendice',help='pasta do apêndice')
+    ap.add_argument('--output',type=Path,default=Path.cwd()/'apendices'/'calibracao',help='pasta do apêndice')
     ap.add_argument('--chrome',help='caminho do executável do navegador Chromium/Chrome')
     ap.add_argument('--problems', default='DTLZ1,DTLZ2,DTLZ7,DPF', help='lista separada por vírgulas dos problemas a incluir; use DPF para o primeiro(s) DPF do relatório')
     ap.add_argument('--no-preview',action='store_true',help='não tentar compilar a prévia PDF')

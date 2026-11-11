@@ -1,7 +1,7 @@
 %% main.tex - Projeto adaptado para o padrão USPSC/ICMC
 %% Base: Pacote USPSC 3.2 - Campus USP de São Carlos
 %% Conteúdo migrado do projeto original do autor.
-%% IMPORTANTE: revise os campos em USPSC-pre-textual-ICMC-Fernando.tex antes do depósito.
+%% IMPORTANTE: revise os campos em pretextuais/dados.tex antes do depósito.
 
 \documentclass[
 12pt,
@@ -10,8 +10,6 @@ oneside,
 a4paper,
 chapter=TITLE,
 english,
-french,
-spanish,
 brazil
 ]{USPSC-classe/USPSC}
 
@@ -29,7 +27,6 @@ brazil
 \usetikzlibrary{positioning}
 \usepackage{tikz-cd}
 \usepackage{microtype}
-\usepackage{pdfpages}
 \usepackage{makeidx}
 \usepackage{hyphenat}
 \usepackage[absolute]{textpos}
@@ -85,7 +82,7 @@ brazil
 
 % Dados institucionais e do programa: mestrado PPG-CCMC em português
 \siglaunidade{ICMC}
-\input{USPSC-pre-textual-ICMC-Fernando}
+\input{pretextuais/dados}
 \programa{MCCp}
 
 % Configuração do PDF
@@ -111,9 +108,9 @@ brazil
 \setlength{\parskip}{0.2cm}
 \makeindex
 
-\input{mb-uso/preambulo.tex}
-\input{mb-fair/preambulo}
-\input{mb-pendice/preambulo}
+\input{capitulos/uso/preambulo.tex}
+\input{capitulos/fair/preambulo}
+\input{apendices/calibracao/preambulo}
 
 \begin{document}
 \selectlanguage{brazil}
@@ -132,17 +129,12 @@ brazil
 \pretextual
 
 % Capa e folha de rosto ICMC
-\include{USPSC-TA-PreTextual/USPSC-CapaICMC}
+\include{pretextuais/capa}
 \AddToShipoutPicture{\BackgroundBranco}
-% Página em branco removida para reduzir folhas vazias no PDF digital.
-% \includepdf{USPSC-TA-PreTextual/USPSC-PaginaEmBranco.pdf}
 \imprimirfolharostocar*
 
-% Ficha catalográfica: substitua pelo PDF definitivo da biblioteca quando receber.
-% Para usar a ficha definitiva, salve como fichacatalografica.pdf e descomente:
-% \includepdf{fichacatalografica.pdf}
-% Por enquanto, usa o modelo do pacote USPSC.
-\includepdf[pages=1]{ficha.pdf}
+% Ficha catalográfica: substitua pretextuais/ficha.pdf pela versão oficial antes do depósito.
+\includepdf[pages=1]{pretextuais/ficha.pdf}
 
 % Folha de rosto adicional do ICMC
 \data{July 2026}
@@ -150,20 +142,14 @@ brazil
 \clearpage
 
 \clearpage
-% Folha de aprovação: normalmente entra depois da defesa. Para depósito, pode permanecer comentada.
-% \includepdf{folhadeaprovacao.pdf}
 
-% Elementos opcionais: descomente se desejar preencher.
-% \include{USPSC-TA-PreTextual/USPSC-Dedicatoria}
-% \include{USPSC-TA-PreTextual/USPSC-Agradecimentos}
-% \include{USPSC-TA-PreTextual/USPSC-Epigrafe}
 
 % Resumo e abstract adaptados a partir do main original
 \data{Julho de 2026}
-\include{USPSC-TA-PreTextual/USPSC-Resumo}
+\include{pretextuais/resumo}
 
 \data{July 2026}
-\include{USPSC-TA-PreTextual/USPSC-Abstract}
+\include{pretextuais/abstract}
 
 
 \pdfbookmark[0]{\listfigurename}{lof}
@@ -183,28 +169,26 @@ brazil
 % ----------------------------------------------------------
 \textual
 
-\include{capitulos_adaptados/intro}
-\include{capitulos_adaptados/review}
-\include{capitulos_adaptados/benchmarks}
-\include{capitulos_adaptados/mb}
-%\include{capitulos_adaptados/mb-functions}
+\include{capitulos/intro}
+\include{capitulos/review}
+\include{capitulos/benchmarks}
+\include{capitulos/mb}
 
 \chapter{Exemplos de uso}
 A seguir alguns exemplos de casos de uso do pacote MoeaBench.
-\input{mb-uso/conteudo}
+\input{capitulos/uso/conteudo}
 
-%\include{capitulos_adaptados/fair}
 
 
 \chapter{Métricas FAIR}
-\input{mb-fair/conteudo}
+\input{capitulos/fair/conteudo}
 
 
-\include{capitulos_adaptados/conclusao}
+\include{capitulos/conclusao}
 
 \chapter*{APÊNDICE}
 \addcontentsline{toc}{chapter}{APÊNDICE}
-\input{mb-pendice/conteudo}
+\input{apendices/calibracao/conteudo}
 
 
 \chapter*{Declaração do uso de IA}
@@ -218,8 +202,5 @@ Ferramentas auxiliares de assistência por IA foram utilizadas neste projeto sob
 
 \bibliography{referencias}
 
-% Apêndices/anexos opcionais do modelo USPSC. Descomente se for usar.
-% \include{USPSC-TA-PosTextual/USPSC-Apendices}
-% \include{USPSC-TA-PosTextual/USPSC-Anexos}
 
 \end{document}

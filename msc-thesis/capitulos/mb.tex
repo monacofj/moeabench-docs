@@ -1,0 +1,653 @@
+\chapter{Visão geral do MoeaBench}
+\label{sec:mb-interface-usuario}
+
+Esta seção ilustra a utilização do MoeaBench do ponto de vista do usuário, introduzindo a API (interface de programação) e o acesso aos principais recursos do software.  
+
+
+\section{Experimento mínimo, metadados e objetos ricos}
+\label{subsec:mb-experimento-minimo}
+
+O menor objeto cientificamente significativo do MoeaBench é o experimento. Ele estabelece a ligação entre um problema de teste e um algoritmo de otimização. A construção é deliberadamente explícita: primeiro cria-se o experimento; em seguida, atribuem-se o MOP e o MOEA; por fim, executa-se a busca. Essa separação torna o exemplo didático porque cada linha corresponde a uma decisão experimental.
+
+\begin{lstlisting}[style=pythoncode,caption={Configuração mínima de um experimento.},label={lst:mb-basic}]
+import moeabench as mb        # Import MoeaBench
+
+exp      = mb.experiment()     # Create an experiment
+exp.mop  = mb.mops.DTLZ2()     # Choose the benchmark problem
+exp.moea = mb.moeas.NSGA3()    # Choose the evolutionary algorithm
+exp.run()                      # Execute the experiment
+
+mb.view.topology(exp)          # Pareto front view
+mb.view.history(exp)           # Default convergence view
+\end{lstlisting}
+
+
+O resultado da execução desse código é mostrado a seguir. A Figura~\ref{fig:mb-front} (\code{view.topology}) permite verificar se a população final se distribui sobre a região esperada da fronteira. Os pontos azuis representam as soluções encontradas pelo algoritmo ao final da execução, isto é, a aproximação obtida para a Fronteira de Pareto. Os pontos cinza representam o \textit{ground truth} (GT), entendido aqui como uma amostragem de referência da fronteira ótima ou real do problema. Para problemas nativos (implementados pelo pacote), o MoeaBench disponibiliza amostragens de alta densidade do GT, que podem ser usadas como parâmetro de comparação entre a fronteira encontrada pelo algoritmo e a referência real esperada. Para problemas fornecidos pelo usuário, o framework também possui um mecanismo interno de calibração, capaz de produzir uma aproximação de GT em alta densidade: nos casos em que o MOP possui uma forma analítica viável, o GT é obtido diretamente; quando a forma analítica não é informada, o framework pode estimá-lo empiricamente por meio de buscas numéricas baseadas em MOEAs clássicos. A exibição do GT no gráfico 3D pode ser habilitada ou desabilitada por meio do parâmetro \code{show\_gt=True|False}.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\textwidth]{figuras/moeabench/usage_front.png}
+\caption{Visualização da aproximação final da Fronteira de Pareto em um problema DTLZ2 tridimensional.}
+\label{fig:mb-front}
+\end{figure}
+
+A Figura~\ref{fig:mb-history} (\code{view.history}) mostra a evolução temporal do desempenho. Uma curva crescente de hypervolume indica aumento do volume dominado; uma curva que estabiliza cedo pode indicar convergência rápida ou estagnação; oscilações persistentes sugerem instabilidade, parâmetros inadequados ou dificuldade do problema. O método \code{history} utiliza, por padrão, a métrica de hipervolume, mas outras métricas, como GD e IGD, também podem ser selecionadas.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\textwidth]{figuras/moeabench/usage_history.png}
+\caption{Trajetória de convergência de uma métrica escalar ao longo das gerações.}
+\label{fig:mb-history}
+\end{figure}
+
+
+O método \code{report} é um recurso disponível nos principais objetos públicos do framework. Ele oferece uma visão geral do objeto e dos resultados armazenados, com informações sobre parâmetros de execução, saídas numéricas e, em geral, uma síntese interpretativa com observações e destaques que auxiliam o usuário na interpretação dos resultados. O recurso é especialmente útil para usuários iniciantes, oferecendo orientações sobre o uso da ferramenta e apoio à interpretação. No exemplo \code{exp.report()}, o método resume a configuração, o estado, o problema, o algoritmo, o critério de parada, os metadados e o número de execuções, incluindo as sementes aleatórias utilizadas para facilitar a reprodutibilidade.
+
+\begin{lstlisting}[style=pythoncode,caption={Metadados científicos associados ao experimento.},label={lst:mb-metadata}]
+Experiment: exp
+
+Status    : Executed
+Problem   : DTLZ2 (M=3, N=12)
+Algorithm : NSGA3 (Pop=100, Gens=300)
+Base seed : 1
+Run seeds : [1]
+Stop      : Default
+
+Component seeds
+
+Run 1: nsga3.reference_directions=1200648292
+
+Metadata
+
+Author    : Public domain
+License   : CC0-1.0
+Created   : 2026-10-15T22:30:13Z
+Year      : 2026
+Runs      : 1 of 1
+
+Reproducibility
+
+Certified versions     : MATCH
+Numerical stability    : UNCHECKED
+Experiment environment : MATCH
+\end{lstlisting}
+
+Observe também que, além das informações técnicas, o experimento possui metadados como data de execução, autor do experimento e licença de distribuição. Isso é útil poraue MoeaBench possui uma função de exportação de experimentos que salva todas essas informações em um arquivo compactado, o qual pode ser publicado e compartilhado com outros usuários. Para facilitar o uso em \textit{open science}, por padrão o artefato é exportado como domínio público com licença Creative Commons. Caso autoria ou licença devam ser modificdas, basta preencher atributos \code{exp.author} e \code{exp.license}.
+
+\subsection{Verificação de compatibilidade e estabilidade numérica}
+
+Ainda com respeito à Figura~\ref{lst:mb-metadata}, observe-se a seção "Reproductibility". Visando assegurar o rigor científico na comparação entre experimentos, o MoeaBench incorpora mecanismos para verificar a compatibilidade dos ambientes computacionais em que são executados. O objetivo é minimizar a possibilidade de que diferenças nos resultados sejam decorrentes de variações nas bibliotecas de software utilizadas, em vez dos fatores efetivamente investigados.
+
+Para isso, o framework mantém um conjunto de versões de bibliotecas previamente validadas pelos desenvolvedores, associado a resultados de referência (baselines) obtidos em testes numéricos padronizados. Antes da execução de um experimento, as versões instaladas no ambiente hospedeiro são comparadas com aquelas certificadas pelo MoeaBench. Caso sejam identificadas divergências, o usuário pode executar uma verificação de estabilidade numérica, na qual os resultados produzidos pelo ambiente atual são confrontados com os baselines certificados. Isso permite reconhecer como numericamente compatíveis ambientes que utilizam versões diferentes das bibliotecas, desde que reproduzam os resultados de referência dentro das tolerâncias estabelecidas. Adicionalmente, cada experimento registra as versões das bibliotecas utilizadas em sua execução. Quando um experimento previamente armazenado é carregado, o MoeaBench compara essas informações com o ambiente atual, identificando eventuais diferenças que possam comprometer sua reprodutibilidade.
+
+No exemplo o relatório diz que a versão das bibliotecas do ambiente corresponde às certificadas pela implementação atual do MoeaBench --- e por isso não foi necessário executar a verificação de estabilidade empírica. O experimento atual usa as bibliotecas certificadas. 
+
+Esses procedimentos permitem detectar possíveis fontes de divergência associadas, por exemplo, a alterações nos geradores de números pseudoaleatórios, na aritmética de ponto flutuante ou nas implementações de algoritmos numéricos (durante o desenvolvimento, isso foi detectado mais de uma vez) Dessa forma, o framework contribui para que comparações experimentais sejam realizadas sob condições computacionais controladas, oferecendo evidências de compatibilidade e estabilidade numérica sem pressupor que a simples coincidência de versões garanta, por si só, a reprodução exata de todos os resultados. 
+
+
+\section{Espaço de objetivos, espaço de decisão e ground truth}
+\label{subsec:mb-objetivos-decisao}
+
+O MoeaBench diferencia explicitamente o espaço de objetivos e o espaço de decisão. O espaço de objetivos contém os valores das funções objetivo e é usado para avaliar dominância, distância e indicadores como hypervolume. O espaço de decisão contém as variáveis que produziram esses valores e é essencial para investigar diversidade, degenerescência ou múltiplas regiões equivalentes. A seleção entre ambos os espaços pode ser feita pelos filtros \code{front} ou \code{set}, como na Figura~\ref{lst:mb-objective-decision}.
+
+
+\begin{lstlisting}[style=pythoncode,caption={Visualização do espaço de objetivos e do espaço de decisão.},label={lst:mb-objective-decision}]
+mb.view.topology(exp.front())          # Show the solutions in the objective space
+mb.view.topology(exp.set())            # Show the solutions in the decision space
+mb.view.topology(exp)                  # If no filter is specified, defaults to the objective space
+\end{lstlisting}
+
+Como se pode ver neste exemplo, \code{mb.view.topology(exp)} refere-se, implicitamente, ao espaço dos objetivos. MoeaBench implementa o que se chama "smart defaults", i.e. quando um elemento é omitido no argumento, a semântica mais intuitivamente plausível é automaticamente selecionada.
+
+Como exemplo, a Figura~\ref{fig:mb-decision} complementa a Figura~\ref{fig:mb-front} mostrando apenas a topologia dos resultados no domínio de decisão.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\textwidth]{figuras/moeabench/usage_decision.png}
+\caption{Visualização das variáveis de decisão associadas às soluções finais.}
+\label{fig:mb-decision}
+\end{figure}
+
+
+
+\section{Rigor estatístico: execuções repetidas}
+\label{subsec:mb-repeticoes}
+
+Algoritmos evolutivos são estocásticos e portanto o protocolo experimental deve considerar mais de uma execução. O MoeaBench permite repetir o experimento diretamente no método \texttt{run()} ou definir um valor padrão no objeto experimental. A repetição transforma o experimento em uma coleção de trajetórias comparáveis, preservando resultados, históricos e metadados de cada execução.
+
+\begin{lstlisting}[style=pythoncode,caption={Execuções repetidas de um experimento.},label={lst:mb-repeated}]
+import moeabench as mb
+
+exp = mb.experiment()
+exp.mop = mb.mops.DTLZ6()
+exp.moea = mb.moeas.SPEA2()
+
+# Perform 10 replications with different seeds
+exp.run(repeat=10)
+
+\end{lstlisting}
+
+Com \code{repeat=10}, o objeto \code{exp} passa a armazenar dez trajetórias estocásticas do mesmo protocolo. O usuário pode consultar o experimento como conjunto ou descer para uma execução específica quando precisar examinar uma trajetória individual.
+
+\begin{lstlisting}[style=pythoncode,caption={Seleção de execução individual em um experimento repetido.},label={lst:mb-select-single-run}]
+exp.report()                  # Information about the experiment as a whole (10 runs)
+exp[0].report()               # Information about the first run only
+exp[4].report()               # Information about the fifth run only
+
+mb.view.history(exp)          # Trajectory of the whole experiment
+\end{lstlisting}
+
+Quando se analisa um experimento com múltiplas rodadas, as métricas passam a ter leitura distribucional. Hipervolume, IGD e outras medidas podem ser avaliadas por tendência central, dispersão, valores extremos e estabilidade. Essa leitura evita que uma conclusão dependa de uma execução isolada especialmente favorável ou desfavorável.
+
+A Figura~\ref{fig:mb-repeat-history} apresenta a convergência como comportamento estatístico. A curva central resume a tendência do experimento e a região de dispersão expressa a variabilidade entre execuções. Dois algoritmos podem ter médias próximas e, ainda assim, comportamentos bem diferentes quanto à variância, risco e estabilidade.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.60\textwidth]{figuras/moeabench/usage_repeat_history.png}
+\caption{Visualização agregada da evolução de desempenho em execuções repetidas, com nuvem de dispersão entre execuções.}
+\label{fig:mb-repeat-history}
+\end{figure}
+
+MoeaBench oferece um conjunto de métricas e métodos estatísticos para a análise de experimentos compostos por múltiplas execuções independentes de algoritmos de otimização multiobjetivo. Essas ferramentas permitem avaliar a sensibilidade às sementes aleatórias, a variabilidade, a consistência e a robustez dos resultados, bem como caracterizar a distribuição espacial das soluções, a frequência com que diferentes regiões do espaço de objetivos são alcançadas e a estrutura de dominância das populações obtidas. O framework também permite comparar estatisticamente diferentes experimentos, identificando diferenças de desempenho, semelhanças e divergências nas distribuições das soluções e diferenças na cobertura das regiões de interesse, com o apoio de testes de hipóteses e medidas de tamanho de efeito.
+
+\section{Reprodutibilidade e sementes}
+\label{subsec:mb-sementes}
+\label{section:sementes}
+
+Em experimentos estocásticos, a semente do gerador pseudorandômico, mais que um detalhe de implementação, deve ser tratada como parte do protocolo. Ao informar uma semente-base, o MoeaBench atribui sementes determinísticas às rodadas; cada objeto \code{Run} conserva a semente efetivamente usada. Isso permite distinguir as trajetórias de um experimento repetido e recuperá-las posteriormente.
+
+\begin{lstlisting}[style=pythoncode,caption={Sementes por rodada e registro no relatório.},label={lst:mb-seeds}]
+exp = mb.experiment()
+exp.mop = mb.mops.DTLZ2()
+exp.moea = mb.moeas.NSGA3()
+
+exp.run(repeat=3, seed=42)   # If seed is not given, one is chosen and annotated.
+
+exp.report()
+\end{lstlisting}
+
+Além da semente de cada rodada, o relatório pode registrar sementes de componentes estocásticos internos ao MOEA. No exemplo do NSGA-III, \code{nsga3.reference\_directions} identifica a semente usada na geração das direções de referência. Essa distinção torna rastreáveis tanto a aleatoriedade que diferencia as rodadas quanto a associada a uma etapa específica do algoritmo; para reproduzir o experimento, devem ser preservados esses valores junto com a configuração e o ambiente computacional.
+
+Para algoritmos personalizados, o mesmo princípio exige evitar o estado global de aleatoriedade e usar geradores locais. Assim, chamadas aleatórias de outros componentes não alteram inadvertidamente a sequência da execução. O registro das sementes favorece a repetição controlada, mas a reprodução exata também depende da manutenção das versões de software e das demais condições do ambiente.
+
+
+\section{Critérios de parada personalizados}
+\label{subsec:mb-parada}
+
+Além de usar número fixo de gerações, o MoeaBench permite declarar critérios de parada personalizados. A função de parada recebe o estado corrente da execução e retorna \texttt{True} quando a execução deve terminar. Esse recurso separa a política experimental da implementação do algoritmo.
+
+\begin{lstlisting}[style=pythoncode,caption={Critério de parada personalizado.},label={lst:mb-custom-stop}]
+def stop_by_generation_and_hv(state):
+    enough_generations = state.n_gen >= 50
+    enough_quality = state.history.hypervolume[-1] > 0.95
+    return enough_generations and enough_quality
+
+exp = mb.experiment()
+exp.mop = mb.mops.DTLZ2()
+exp.moea = mb.moeas.NSGA3(generations=300)
+exp.stop = stop_by_generation_and_hv
+exp.run()
+\end{lstlisting}
+
+Critérios personalizados são úteis quando o orçamento computacional deve ser adaptativo. Por exemplo, uma execução pode ser interrompida por estagnação, por atingir uma qualidade mínima, por exceder tempo máximo ou por detectar ausência de progresso durante várias gerações.
+
+
+\section{Normalização e comparabilidade}
+\label{subsec:mb-normalizacao}
+
+O hypervolume (HV) mede o volume da região dominada por um conjunto
+ de soluções no espaço de objetivos, relativamente a um ponto de
+referência. Seu valor depende, portanto, não apenas das soluções
+avaliadas, mas também da geometria adotada para o cálculo. No
+MoeaBench, essa geometria é estabelecida em duas etapas:
+a determinação dos limites de normalização e a escolha do ponto
+de referência do hypervolume.
+
+Inicialmente, são determinados os valores mínimo e máximo de cada
+objetivo nas frentes finais utilizadas como referência. Esses
+limites definem os pontos \textit{ideal} e \textit{nadir} da
+normalização, transformando cada objetivo para uma escala em que
+o ideal corresponde a 0 e o nadir a 1. Em seguida, o hypervolume
+é calculado em relação ao ponto fixo $(1.1,\ldots,1.1)$ nesse
+espaço normalizado. O deslocamento de 10\% além do nadir permite
+que soluções situadas sobre o limite da normalização ainda
+contribuam para o volume dominado.
+
+Os limites de normalização são determinados uma única vez
+para cada cálculo e permanecem fixos ao longo de todas as
+gerações e execuções consideradas. Dessa forma, a evolução
+temporal do HV é medida usando uma mesma régua.
+
+\textbf{Escolha da referência de normalização.}
+
+O argumento \texttt{ref} determina quais dados estabelecem essa
+régua. Quando omitido, os limites são obtidos das frentes finais
+de todas as execuções do próprio experimento avaliado. Quando
+fornecido, os limites são determinados exclusivamente pelas
+referências indicadas, que podem incluir um experimento ou uma
+lista de experimentos.
+
+Por exemplo, em \texttt{mb.metrics.hv(exp2, ref=exp)}, os
+limites são determinados exclusivamente pelas frentes finais
+de \texttt{exp}. As soluções de \texttt{exp2} são avaliadas
+nessa geometria, mas não participam de sua definição, mesmo
+que ultrapassem os limites da referência.
+
+Essa distinção é fundamental para a comparabilidade: dois
+experimentos podem ser comparados diretamente por HV quando
+seus valores são calculados na mesma geometria. Isso pode
+ser obtido fornecendo a ambos uma referência explícita
+comum, independentemente de essa referência incluir ou não
+os experimentos avaliados.
+
+\textbf{Escalas do hypervolume.}
+
+O argumento \texttt{scale} controla uma transformação posterior
+ao cálculo do HV, sem modificar os limites de normalização
+ou o ponto geométrico de referência. O MoeaBench oferece
+três escalas:
+
+\begin{description}
+\item[\texttt{raw}:] Retorna o volume dominado no espaço
+normalizado. É a escala padrão. O termo \textit{raw} indica
+a ausência de divisão por outro HV, e não o uso das
+unidades originais dos objetivos.
+
+\item[\texttt{rel}:] Divide os valores pelo maior HV final
+obtido individualmente entre as execuções da referência.
+Sem \texttt{ref} explícito, utiliza as execuções do próprio
+experimento. Com \texttt{ref}, utiliza exclusivamente as
+execuções das referências fornecidas, todas avaliadas na
+mesma geometria. O denominador é fixo para todo o histórico
+e não corresponde ao HV da união das frentes. O valor 1
+representa igualdade com esse denominador, não um máximo
+teórico: valores superiores a 1 são possíveis.
+
+\item[\texttt{abs}:] Divide os valores pelo HV de uma
+frente de Pareto de referência (\textit{Ground Truth})
+previamente calibrada para o problema, calculado na mesma
+geometria. Essa escala permite avaliar o desempenho
+relativamente à referência calibrada, sem transformá-la
+em um limite matemático necessariamente exato. Quando
+não existe calibração compatível, o MoeaBench emite um
+aviso e retorna o HV na escala \texttt{raw}.
+\end{description}
+
+O exemplo a seguir ilustra essas três perspectivas usando
+as mesmas soluções avaliadas.
+
+\begin{lstlisting}[style=pythoncode,
+caption={Três escalas de hypervolume para o mesmo experimento.},
+label={lst:mb-normalization-ref}]
+import moeabench as mb
+
+# Reference experiment
+exp = mb.experiment()
+exp.mop = mb.mops.DTLZ2()
+exp.moea = mb.moeas.NSGA3(population=100, generations=300)
+exp.run()
+
+# Experiment to evaluate
+exp2 = mb.experiment()
+exp2.mop = mb.mops.DTLZ2()
+exp2.moea = mb.moeas.RVEA(population=50, generations=50)
+exp2.run()
+
+# Self-reference: exp2 defines the geometry and denominator
+hv_a = mb.metrics.hv(exp2, scale='rel')
+mb.view.history(hv_a)
+
+# External reference: exp alone defines geometry and denominator
+hv_b = mb.metrics.hv(exp2, ref=exp, scale='rel')
+mb.view.history(hv_b)
+
+# Self-reference geometry, calibrated GT denominator
+hv_c = mb.metrics.hv(exp2, scale='abs')
+mb.view.history(hv_c)
+\end{lstlisting}
+
+Em \texttt{hv\_a}, as frentes finais de \texttt{exp2}
+estabelecem os limites de normalização, e o melhor HV
+final de suas execuções determina o denominador relativo.
+Em \texttt{hv\_b}, tanto os limites quanto o denominador
+são determinados exclusivamente por \texttt{exp}.
+Finalmente, \texttt{hv\_c} utiliza os limites de
+\texttt{exp2}, mas divide o HV pelo valor obtido para
+a frente calibrada do problema, quando disponível.
+
+As três curvas descrevem o mesmo histórico de otimização,
+mas empregam referências ou denominadores distintos.
+Consequentemente, seus valores não devem ser interpretados
+como medidas diretamente comparáveis de desempenho.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth]{figuras/moeabench/usage_normalization_self_ref.jpg}
+\vspace{0.4em}
+
+\includegraphics[width=0.62\textwidth]{figuras/moeabench/usage_normalization_cross_ref.jpg}
+\vspace{0.4em}
+
+\includegraphics[width=0.62\textwidth]{figuras/moeabench/usage_normalization_abs_ref.jpg}
+\caption{Históricos de hypervolume para a mesma execução:
+normalização própria com escala relativa, normalização
+externa com escala relativa e normalização própria com
+escala absoluta baseada na frente calibrada do problema.}
+\label{fig:mb-normalized-hv-history}
+\end{figure}
+
+\textbf{Comparação entre experimentos.}
+
+Para comparar diferentes algoritmos ou configurações
+experimentais, é necessário calcular seus hypervolumes
+em uma geometria comum. Uma estratégia conveniente consiste
+em utilizar conjuntamente as frentes finais dos experimentos
+comparados como referência de normalização.
+
+O MoeaBench automatiza esse procedimento quando
+\texttt{mb.view.history} recebe múltiplos experimentos
+e nenhuma referência explícita: todos os experimentos
+fornecidos são utilizados como referência comum.
+Alternativamente, a mesma lista pode ser indicada
+explicitamente por meio de \texttt{ref}.
+
+\begin{lstlisting}[style=pythoncode,
+caption={Comparação de hypervolume com referência comum.},
+label={lst:mb-normalization-comparison}]
+import moeabench as mb
+
+exp = mb.experiment()
+exp.mop = mb.mops.DPF3(M=5, D=2)
+exp.moea = mb.moeas.NSGA3(population=100, generations=150)
+exp.run()
+
+exp2 = mb.experiment()
+exp2.mop = mb.mops.DPF3(M=5, D=2)
+exp2.moea = mb.moeas.NSGA3(population=30, generations=150)
+exp2.run()
+
+# Automatic common reference
+mb.view.history(exp, exp2, scale='rel')
+
+# Equivalent explicit reference
+mb.view.history(exp, exp2, ref=[exp, exp2], scale='rel')
+
+# Individual calculations using the same reference
+ref = [exp, exp2]
+hv1 = mb.metrics.hv(exp, ref=ref, scale='rel')
+hv2 = mb.metrics.hv(exp2, ref=ref, scale='rel')
+mb.view.history(hv1, hv2)
+\end{lstlisting}
+
+Nos três casos, os limites de normalização são obtidos
+das mesmas frentes finais e, com \texttt{scale='rel'},
+o denominador também é comum. Assim, as curvas são
+diretamente comparáveis.
+
+Também é possível utilizar uma referência externa
+independente, por exemplo \texttt{ref=exp3}, desde
+que seja a mesma em todos os cálculos. Não é necessário
+incluir os experimentos avaliados nessa referência.
+Entretanto, a escolha deve ser cientificamente adequada:
+uma referência muito diferente das soluções avaliadas
+pode produzir uma geometria pouco informativa, reduzindo
+a capacidade discriminatória do HV.
+
+O MoeaBench fornece diagnósticos para identificar
+limitações dessa geometria, mas não modifica
+automaticamente os limites estabelecidos pela referência.
+
+Por fim, cabe observar que o significado de
+\texttt{ref} depende da métrica. Nas métricas GD,
+GD+, IGD, IGD+ e EMD, o argumento representa
+um conjunto ou uma distribuição de referência utilizado
+na avaliação de distâncias ou discrepâncias.
+No hypervolume convencional, sua função é estabelecer
+a geometria de normalização.
+
+\section{Escalabilidade em problemas many-objective}
+\label{subsec:mb-escalabilidade-many-objective}
+
+O aumento do número de objetivos torna mais custosas operações analíticas usadas na avaliação dos resultados. O cálculo exato do hipervolume é um exemplo importante: em dimensões elevadas, seu custo pode dificultar a análise de experimentos. Para manter essa métrica computável nesses cenários, o MoeaBench seleciona automaticamente uma aproximação de Monte Carlo para o hipervolume de alta dimensionalidade. O valor obtido é uma estimativa do volume dominado, preservando a interpretação da métrica enquanto reduz o custo do cálculo.
+
+Essa estratégia integra um conjunto de recursos voltados a problemas com muitos objetivos. O framework não impõe limites artificiais ao número de objetivos e emprega operações vetorizadas com NumPy em caminhos críticos, como avaliação de benchmarks, cálculo de métricas e verificações de dominância. Para consultas de distância em conjuntos de referência extensos, também utiliza indexação espacial por KDTree. A combinação dessas técnicas permite processar populações e referências de maior dimensão sem depender de iterações Python elemento a elemento.
+
+Do ponto de vista da API, o cálculo continua acessível pelo mesmo método de métrica, por exemplo, \code{mb.metrics.hv(exp)}. A escolha automática entre o procedimento exato e a aproximação torna a análise de hipervolume utilizável em uma faixa mais ampla de dimensões, sem exigir que o usuário implemente separadamente o estimador. Ao interpretar resultados de alta dimensionalidade, convém considerar que a aproximação de Monte Carlo fornece uma estimativa numérica do hipervolume.
+
+O relatório do hipervolume gerado por \code{report()} identifica o método empregado, indicando se o cálculo foi exato ou realizado por Monte Carlo; no segundo caso, informa também o número de amostras e a semente utilizada. Nos testes de validação realizados no projeto, as estimativas de Monte Carlo apresentaram boa concordância com os valores obtidos pelo método exato.
+
+%%%%%
+% Revisado com base na API implementada em
+% moeabench/core/experiment.py e moeabench/core/run.py,
+% e em docs/userguide.md (capítulos 4--6) e docs/reference.md.
+% O documento principal deve definir o estilo lstlisting 'pythoncode'.
+
+\section{Arquitetura de dados e padrões de acesso}
+\label{subsec:mb-arquitetura-dados}
+
+O MoeaBench organiza os resultados de otimização de modo que o acesso aos
+conjuntos de soluções possa ser expresso por uma sequência de quatro escolhas:
+\textbf{experimento $\rightarrow$ execução $\rightarrow$ filtro $\rightarrow$
+espaço}. O experimento contém as execuções independentes do algoritmo; a
+execução identifica uma trajetória estocástica; o filtro escolhe quais soluções
+da população serão consideradas; e o espaço determina se serão extraídos os
+valores dos objetivos ou das variáveis de decisão.
+
+Por exemplo, a expressão \texttt{exp[i].pop().objectives} seleciona a execução
+\texttt{i} do experimento \texttt{exp}, obtém sua população final completa,
+incluindo soluções dominadas e não dominadas, e extrai a matriz dos valores
+dos objetivos. Os índices seguem a convenção de Python e começam em zero.
+
+\begin{lstlisting}[style=pythoncode,
+caption={Seletor completo: experimento, execução, filtro e espaço.},
+label={lst:mb-hierarchy}]
+# Experiment -> run -> filter -> space
+Y = exp[i].pop().objectives
+
+# Same selection using the abbreviated space name
+Y = exp[i].pop().objs
+
+# Alternative filters and spaces
+X_nd = exp[i].non_dominated().variables
+Y_dom = exp[i].dominated().objectives
+
+# Final decision-space values for the complete population
+X = exp[i].pop().vars
+\end{lstlisting}
+
+O terceiro componente da expressão é uma \emph{escolha entre filtros}:
+\texttt{pop()} retorna a população completa; \texttt{non\_dominated()}
+retorna apenas as soluções não dominadas; e \texttt{dominated()} retorna
+apenas as dominadas. Esses seletores podem ser chamados diretamente em uma
+execução ou no experimento. O resultado dos dois últimos é um objeto
+\texttt{Population}, que mantém associadas as linhas das matrizes de
+objetivos e de variáveis de decisão. A escolha final é feita por
+\texttt{.objectives} ou \texttt{.variables}, abreviáveis como
+\texttt{.objs} ou \texttt{.vars}, respectivamente. Não existem os
+atributos singulares \texttt{.objective}, \texttt{.decision} ou
+\texttt{.obj} como equivalentes desses seletores.
+
+Quando não se informa uma geração, os filtros selecionam, por padrão, a
+última geração registrada. Pode-se informar explicitamente o índice da
+geração; por exemplo, \texttt{pop(9)} e \texttt{non\_dominated(9)}
+selecionam a geração de índice 9, isto é, a décima geração registrada.
+O índice \texttt{-1} indica a última geração.
+
+\begin{lstlisting}[style=pythoncode,
+caption={Filtros alternativos e seleção explícita de geração.},
+label={lst:mb-selection}]
+# Run 0, generation 9, all solutions, objective space
+all_obj = exp[0].pop(9).objs
+
+# Run 0, same generation, non-dominated solutions
+nd_obj = exp[0].non_dominated(9).objs
+
+# Run 0, same generation, dominated decision vectors
+dom_vars = exp[0].dominated(9).vars
+
+# Run 0, final non-dominated decision vectors
+last_nd_vars = exp[0].non_dominated().vars
+\end{lstlisting}
+
+\textbf{Escopo local e agregado.}
+
+A etapa de execução pode ser omitida. Nesse caso, o filtro atua no escopo
+do \emph{experimento}, reunindo os dados das execuções na geração
+selecionada. Assim, \texttt{exp.pop()} fornece a população final agregada,
+ao passo que \texttt{exp[i].pop()} fornece somente a população final da
+execução \texttt{i}. De forma análoga, \texttt{exp.non\_dominated()}
+seleciona as soluções globalmente não dominadas na população agregada,
+enquanto \texttt{exp[i].non\_dominated()} considera somente a execução
+\texttt{i}. Uma solução não dominada em uma execução pode ser dominada
+por outra execução e, portanto, não aparecer na frente global.
+
+\begin{lstlisting}[style=pythoncode,
+caption={Diferença entre a seleção de uma execução e a agregação de execuções.},
+label={lst:mb-context-filters}]
+# Final full population pooled across runs
+all_obj = exp.pop().objs
+
+# Non-dominated solutions of the first run only
+local_nd = exp[0].non_dominated().objs
+
+# Globally non-dominated solutions across all runs
+global_nd = exp.non_dominated().objs
+
+# Globally dominated solutions, decision space
+global_dom_x = exp.dominated().vars
+\end{lstlisting}
+
+
+
+\textbf{Atalhos ergonômicos.}
+
+Para as seleções frequentes, o MoeaBench oferece atalhos que abreviam o
+caminho de acesso. A Tabela~\ref{tab:mb-access-aliases} resume seus
+significados. \texttt{front()} retorna os objetivos não dominados;
+\texttt{set()} retorna as variáveis de decisão correspondentes;
+\texttt{non\_front()} e \texttt{non\_set()} retornam os dados das
+soluções dominadas. O parâmetro opcional de geração também é aceito
+nesses métodos.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{0.36\textwidth}p{0.54\textwidth}}
+\hline
+\textbf{Atalho} & \textbf{Seleção equivalente} \\
+\hline
+\texttt{exp.front()} & \texttt{exp.non\_dominated().objs} \\
+\texttt{exp.set()} & \texttt{exp.non\_dominated().vars} \\
+\texttt{exp.non\_front()} & \texttt{exp.dominated().objs} \\
+\texttt{exp.non\_set()} & \texttt{exp.dominated().vars} \\
+\texttt{exp.objectives} & \texttt{exp.pop().objs} \\
+\texttt{exp.variables} & \texttt{exp.pop().vars} \\
+\texttt{exp[i].front()} & \texttt{exp[i].non\_dominated().objs} \\
+\texttt{exp[i].set()} & \texttt{exp[i].non\_dominated().vars} \\
+\texttt{exp[i].non\_front()} & \texttt{exp[i].dominated().objs} \\
+\texttt{exp[i].non\_set()} & \texttt{exp[i].dominated().vars} \\
+\texttt{exp.last\_run} & \texttt{exp[-1]} \\
+\texttt{exp.last\_pop} & \texttt{exp[-1].pop()} \\
+\texttt{exp.optimal\_front()} & \texttt{exp.optimal().objs} \\
+\texttt{exp.optimal\_set()} & \texttt{exp.optimal().vars} \\
+\hline
+\end{tabular}
+\caption{Atalhos de seleção e suas equivalências semânticas. Os atalhos
+\texttt{optimal\_front()} e \texttt{optimal\_set()} requerem que o
+problema disponibilize a amostragem de seu conjunto ótimo.}
+\label{tab:mb-access-aliases}
+\end{table}
+
+Convém distinguir \texttt{exp.pop()} de \texttt{exp.last\_pop}: o
+primeiro agrega as populações finais de \emph{todas} as execuções,
+enquanto o segundo seleciona apenas a população final da \emph{última}
+execução. Também é importante distinguir o filtro
+\texttt{exp.non\_dominated()}, que retorna um objeto
+\texttt{Population} com objetivos \emph{e} variáveis, do atalho
+\texttt{exp.front()}, que retorna somente a matriz de objetivos.
+
+Os métodos \texttt{optimal()}, \texttt{optimal\_front()} e
+\texttt{optimal\_set()} não são filtros do resultado da otimização:
+eles fornecem, quando disponíveis, amostras do conjunto ótimo do próprio
+problema. O nome \texttt{exp.population}, por sua vez, refere-se ao
+tamanho da população configurado para o algoritmo, e não é o método de
+seleção de dados \texttt{pop()}.
+
+\section{Delegação de seletores}
+
+Muitas funções do MoeaBench aceitam diretamente objetos de diferentes níveis da hierarquia, como experimentos, execuções e populações, e delegam automaticamente as operações necessárias. Por exemplo, mb.view.history(exp) calcula o histórico de hypervolume do experimento e apresenta sua visualização. Alternativamente, o pesquisador pode calcular explicitamente o resultado com mb.metrics.hv(exp), examinar suas propriedades e seu relatório e, posteriormente, passá-lo à mesma função de visualização. Essa flexibilidade permite escolher entre a concisão das chamadas diretas e o maior controle oferecido pela manipulação explícita de resultados analíticos, sem duplicar cálculos.
+
+% MoeaBench: delegação automática e reutilização de resultados
+% Substitua a listagem correspondente no manuscrito por este trecho.
+\begin{lstlisting}[style=pythoncode,
+    caption={Delegação automática e reutilização de resultados analíticos.},
+    label={lst:mb-smart-arguments}]
+# Direct use: MoeaBench computes the HV history automatically
+mb.view.history(exp)
+
+# Explicit use: compute once, inspect, and reuse the result
+hv = mb.metrics.hv(exp)
+hv.report()
+mb.view.history(hv)
+
+# The same principle applies to statistical analyses
+strata = mb.stats.strata(exp)
+strata.report()
+mb.view.strata(strata)
+\end{lstlisting}
+
+
+
+%%% Inserção de capitulos
+\input{capitulos/mb-analise.tex}
+
+\input{capitulos/mb-plugin}
+
+\section{Persistência e exportação}
+\label{subsec:mb-persistencia-exportacao}
+
+A persistência permite separar a fase computacional da fase interpretativa. Experimentos podem ser salvos com configuração e dados, apenas como protocolo ou apenas como resultados. Isso é relevante quando execuções são caras e a análise precisa ser revisitada posteriormente.
+
+Há três classes de saída com finalidades diferentes: o objeto completo do experimento, que preserva contexto e histórico; a configuração ou protocolo, que documenta como repetir a execução; e as matrizes exportadas, que facilitam análise em ferramentas externas. O CSV é útil para intercâmbio, mas não substitui o objeto persistido quando a preocupação é rastreabilidade.
+
+\begin{lstlisting}[style=pythoncode,caption={Persistência e recuperação de experimentos.},label={lst:mb-persistence}]
+exp.name = "full_study"
+exp.author = "Pesquisador"
+exp.license = "CC0-1.0"
+exp.year = 2026
+
+exp.save("full_study", mode="all")
+exp.save("protocol", mode="config")
+
+exp.load("results", mode="data")
+\end{lstlisting}
+
+O modo \texttt{all} preserva configuração e resultados. O modo \texttt{config} preserva a receita experimental. O modo \texttt{data} permite restaurar dados em um objeto já configurado. Essa separação ajuda a manter artefatos leves quando apenas o protocolo precisa ser compartilhado. Quando o objetivo é auditoria, o artefato completo deve preservar também metadados de autoria, licença, ano, versão do software e ambiente computacional.
+
+\section{Exportação de dados em CSV}
+\label{subsec:mb-exportacao-csv}
+
+A exportação CSV atende à necessidade de compartilhar matrizes numéricas com ferramentas externas. O usuário pode exportar objetivos, variáveis de decisão e informações do ambiente computacional.
+
+\begin{lstlisting}[style=pythoncode,caption={Exportação de objetivos, variáveis e ambiente computacional.},label={lst:mb-export}]
+exp.name = "my_study"
+mb.system.export_objectives(exp)
+
+pop = exp.last_pop
+mb.system.export_objectives(pop, "final_pop_objs.csv")
+mb.system.export_variables(pop, "final_pop_vars.csv")
+
+env = mb.system.info(show=False)
+\end{lstlisting}
+
+CSV é útil para planilhas, scripts estatísticos e pacotes externos. Mesmo assim, o objeto experimental continua sendo a fonte mais completa, porque preserva contexto, configuração, histórico e metadados. A prática mais segura é manter o experimento persistido para reanálise e exportar CSV apenas como formato de intercâmbio ou inspeção independente.
+
+\section{Síntese do capítulo}
+\label{subsec:mb-sintese}
+
+Este capítulo apresentou os principais elementos da interface do MoeaBench a partir da configuração de experimentos e da relação entre problemas, algoritmos, execuções e metadados. Foram discutidos recursos para repetir execuções com controle de sementes, examinar resultados nos espaços de objetivos e de decisão e acessar os dados em diferentes níveis de granularidade. Também foram introduzidas as ferramentas de análise e visualização, os pontos de extensão para componentes definidos pelo usuário e as formas de persistir e exportar os resultados.
+
+Em conjunto, esses elementos descrevem um fluxo de trabalho no qual a especificação do protocolo, a produção dos dados e sua análise permanecem associadas ao experimento. O capítulo teve como foco apresentar essa organização e ilustrar formas de uso da interface; não avaliou comparativamente os algoritmos nem pretendeu demonstrar empiricamente a eficácia de cada recurso. Essa distinção delimita o alcance da exposição e prepara a discussão dos aspectos metodológicos e técnicos desenvolvidos nas seções seguintes.

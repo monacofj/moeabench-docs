@@ -1,0 +1,1094 @@
+Esta seção apresenta os principais problemas de teste utilizados para avaliar algoritmos de otimização multiobjetivo, implementadas no MoeaBench, destacando suas propriedades geométricas, seus desafios de convergência e sua relação com os experimentos realizados.
+
+\chapter{Problemas de teste para otimização multiobjetivo}
+
+Benchmarks em otimização multiobjetivo são problemas de teste que criam desafios artificiais para algoritmos evolutivos, introduzindo frentes de Pareto com propriedades geométricas diversificadas, como formas lineares, convexas, não convexas, contínuas e disjuntas, além de variações na complexidade de convergência e diversidade. Adicionalmente, podem incluir características como a degeneração da frente ótima de Pareto, na qual a dimensionalidade da frente é inferior a $M - 1$, impondo dificuldades adicionais aos algoritmos para distinguir objetivos essenciais de objetivos redundantes.
+
+Esses problemas também podem ser configurados com um número arbitrário de objetivos e de variáveis de decisão, permitindo avaliar a capacidade de um determinado algoritmo de lidar com problemas de muitos objetivos \textit{(many-objective optimization)}.
+
+\section{Metodologia utilizada}
+
+As figuras presentes neste capítulo foram geradas pelo próprio \textit{MoeaBench}, que implementa os problemas de benchmark DTLZ \citet{deb2005dtlz} e DPF \citet{zhen2018dpf}. 
+
+Os algoritmos evolutivos foram executados por meio do framework \textit{MoeaBench}, utilizando a plataforma \textit{pymoo} \citep{blank2020pymoo} como base para operadores e mecanismos evolutivos. A implementação, a integração e o controle experimental dos algoritmos foram desenvolvidos neste trabalho. Os algoritmos considerados incluem NSGA-III, SPEA-II, U-NSGA-III, RVEA e MOEA/D, com as seguintes configurações:
+\begin{enumerate}
+    \item \textbf{Cruzamento SBX}: \textit{$\eta=30,\;p=1.0$}
+    \item \textbf{Mutação polinomial}: \textit{$\eta=20,\;p=1/N$}
+    \item \textbf{Direções de referência}: \textit{Das-Dennis}
+\end{enumerate}
+Os gráficos possuem as seguintes características: 
+\begin{enumerate}
+    \item \textbf{pontos em azul}: resultado dos vetores objetivos do algoritmo
+    \item \textbf{pontos em cinza}: frente ótima de Pareto do problema, armazenada em formato JSON pelo MoeaBench e coletada pelo sistema de calibração do framework
+    \item \textbf{legendas}: são exibidas com a seguinte estrutura:
+    \begin{enumerate}
+        \item \textbf{benchmark}: tipo de problema utilizado
+        \item \textbf{algoritmo}: algoritmo evolutivo utilizado
+        \item \textbf{$M$}: número de objetivos do problema
+        \item \textbf{$n$}: variáveis de decisão do problema
+        \item \textbf{$K$}: variáveis de decisão do subconjunto $|X_M|$ no espaço de soluções, utilizadas pela função multimodal $g(X_M)$
+        \item \textbf{$D$}: número de objetivos essenciais
+        \item \textbf{geração}: número de gerações utilizadas
+        \item \textbf{população}: tamanho da população utilizada
+        \item \textbf{semente}: semente aleatória 
+    \end{enumerate}
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \resizebox{0.90\textwidth}{!}{\includegraphics{figuras/benchmarks/DTLZ3.jpeg}}  
+    \caption{\\Benchmark \textit{\nameref{sec:DTLZ3}}  ($M$ = 3, $N$ = 7 e $K$ = 5).\\
+    Algoritmo \textit{NSGA-III}  (população = 150, gerações = 500 e semente = 42).}
+    \label{metodologia}
+\end{figure}
+
+
+\section{Conjunto de problemas de benchmark DTLZ}
+
+Os problemas de teste \textbf{DTLZ}, propostos por \citet{deb2005dtlz}, podem ser configurados para diferentes números de objetivos e variáveis de decisão. Eles possuem uma frente ótima de Pareto preestabelecida e oferecem obstáculos artificiais, como múltiplos mínimos locais, com o propósito de testar a capacidade do algoritmo de encontrar soluções ótimas e bem distribuídas na superfície ótima de Pareto. Esses problemas estão divididos em duas metodologias:\\
+
+\begin{enumerate}[leftmargin=15pt]
+ 
+   \item \textbf{Abordagem bottom-up}
+
+
+
+\begin{enumerate}[leftmargin=6pt,label=\theenumi.\arabic*]
+
+    \item \textbf{Definição da frente ótima de Pareto}\medskip   
+    
+    Para $M$ objetivos, define-se o número de funções objetivo, resultando em uma superfície paramétrica compreendida em $M-1$ variáveis de decisão. Nessa construção, nenhum objetivo recebe valor negativo e todos os objetivos são conflitantes entre si. A frente ótima de Pareto do problema a seguir representa uma esfera de raio 1.
+\[
+f_1(X)=cos(x_1\pi/2)\dots cos(x_{M-2}\pi/2)\; cos(x_{M-1}\pi/2),
+\]
+\[
+f_2(X)=cos(x_1\pi/2)\dots cos(x_{M-2}\pi/2)\; sin(x_{M-1}\pi/2),
+\]
+\[
+f_3(X)=cos(x_1\pi/2)\dots sin(x_{M-2}\pi/2),
+\]
+\[
+\begin{array}{c@{\hspace{1cm}}c}
+.&.\\
+.&.\\
+.&.\\
+\end{array}
+\]
+\[
+f_M(X)=sin(x_1\pi/2)
+\]\\
+
+\item \textbf{Construção do espaço objetivo}\medskip  
+
+Define-se uma superfície extrema, paralela à frente ótima de Pareto definida no passo anterior. O hipervolume delimitado por essas duas superfícies forma o espaço objetivo completo. 
+
+\begin{figure}[H]
+    \centering  
+    \resizebox{0.90\textwidth}{!}{\includegraphics{figuras/benchmarks/DTLZ3.jpeg}}   
+    \caption{\\Benchmark \textit{\nameref{sec:DTLZ3}}  ($M$ = 3, $N$ = 7 e $K$ = 5).\\
+    Algoritmo \textit{NSGA-III}  (população = 150, gerações = 300 e semente = 42).}    
+    \label{DTL3}
+\end{figure}
+
+Na Figura \ref{DTL3}, a função multimodal $\boldsymbol{g(X_M)}$ aumenta o espaço de busca viável, criando uma camada superior à superfície da frente ótima de Pareto. O espaço de busca dos objetivos pode ser descrito como:
+
+\begin{align*}
+\textbf{Minimizar}\quad &f_1(x)=(1+g(X_M))cos(x_1\pi/2)\dots cos(x_{M-2}\pi/2)\; cos(x_{M-1}\pi/2),\\
+\textbf{Minimizar}\quad &f_2(x)=(1+g(X_M))cos(x_1\pi/2)\dots cos(x_{M-2}\pi/2)\; sin(x_{M-1}\pi/2),\\
+\textbf{Minimizar}\quad &f_3(x)=(1+g(X_M))cos(x_1\pi/2)\dots sin(x_{M-2}\pi/2),\\
+&\vdots\\
+\textbf{Minimizar}\quad &f_M(x)=(1+g(X_M))\;sin(x_1\pi/2)
+\end{align*}
+
+
+\item \textbf{Construção do espaço de decisão}
+ \medskip  
+ 
+ Formado por $\boldsymbol{n}$ variáveis de decisão, em que o primeiro subconjunto $\boldsymbol{M-1}$ define a dimensão da frente ótima de Pareto, e o segundo subconjunto $\boldsymbol{|X_M|}$ é denotado pelas $\boldsymbol{k = n - M+1}$ últimas variáveis de decisão, com $\boldsymbol{|X_M| = k}$.
+ 
+\[
+\boldsymbol{ \large{ \underbrace{x_1, x_2,\dots,x_{M-1}}_{M-1}, \underbrace{x_3, x_4, \dots, x_M}_{  |X_M| = k}}}
+\]
+
+As variáveis de decisão \textit{$x_i\in X_M$} são utilizadas pela função $\boldsymbol{g(X_M)}$, cuja finalidade é introduzir multimodalidade e aumentar a dificuldade de convergência do problema. O fator $(1+g(X_M))$ expande a região do espaço objetivo ao redor da frente ótima de Pareto, criando superfícies paralelas e aumentando a complexidade da busca.
+\[
+g(X_M) = 100\left[ |x_M|+ \sum_{X_I\in X_M} (x_i - 0.5)^2-cos(20\pi (x_i-0.5))\right]
+\]
+
+\textbf{Convergência}\\
+
+A frente ótima de Pareto é obtida quando $g(X_M) = 0$, condição satisfeita para $x_i = 0.5,\quad \forall$ \textit{$X_i\in X_M$} nas variáveis de decisão, e $f_1^2(X) + f_2^2(X) + \dots + f_M^2(X) = 1 \Rightarrow \sum_{m=1}^{M} f_{m}^2 = 1$ nos objetivos.
+
+\begin{figure}[H]
+    \centering   
+    \resizebox{0.90\textwidth}{!}{\includegraphics{figuras/benchmarks/DTLZ3_conver.jpeg}} 
+    \caption{\\Benchmark \textit{\nameref{sec:DTLZ3}}  ($M$ = 3, $N$ = 7 e $K$ = 5).\\
+    Algoritmo \textit{NSGA-III}  (população = 150, gerações = 300 e semente = 42).}  
+    \label{DTLZ3 convergido}
+\end{figure}
+
+\item \textbf{Problemas de teste com frente ótima de Pareto contínua}\\
+
+\subsection*{DTLZ1}
+\addcontentsline{toc}{subsection}{DTLZ1}
+\label{sec:DTLZ1}
+  
+
+A superfície ótima de Pareto é formada por um hiperplano linear definido por $f_1(X) + f_2(X) + \dots + f_M(X) = 0.5$. A convergência para a frente ótima é alcançada após o mínimo global de $g(X_M ) = 0$. Algoritmos podem ficar presos a $(11^k-1)$ mínimos locais durante a busca pela frente ótima global.
+
+\begin{align*}
+\textbf{Min.}\quad &f_1(X)=\frac{1}{2}x_1 x_2...x_{M-1}(1+g(X_M)),\\
+\textbf{Min.}\quad &f_2(X)=\frac{1}{2}x_1 x_2...(1-x_{M-1})(1+g(X_M)),\\
+&\vdots\\
+\textbf{Min.}\quad &f_{M-1}(X)=\frac{1}{2}x_1 (1-x_2)(1+g(X_M)),\\
+\textbf{Min.}\quad &f_M(X)=\frac{1}{2}(1-x_1)(1+g(X_M)),\\
+\textbf{com}\quad &g(X_M) = 100 \bigg[\big|X_M\big|+\displaystyle\sum_{x_i \in X_M} \left((x_i-0.5)^2-\cos(20\pi(x_i-0.5))\right)\bigg],\\
+\quad &0\le x_i\le 1,\;\;\; \text{para } i = 1,2,\dots, n.
+\end{align*}
+
+\begin{figure}[H]
+    \centering  
+    \resizebox{0.90\textwidth}{!}{\includegraphics{figuras/benchmarks/dtlz1.jpeg}}   
+    \caption{\\Benchmark \textit{\nameref{sec:DTLZ1}}  ($M$ = 3, $N$ = 7 e $K$ = 5).\\
+    Algoritmo \textit{SPEA-II}  (população = 150, gerações = 300 e semente gerada automaticamente, descrita na \textit{seção \ref{section:sementes}}).}    
+    \label{DTL1}
+\end{figure}
+
+
+
+\subsection*{DTLZ2}
+\addcontentsline{toc}{subsection}{DTLZ2}
+ \label{sec:DTLZ2}
+
+\medskip
+
+A superfície ótima de Pareto está localizada no primeiro octante de uma esfera, definida por $f_1^2(X) + f_2^2(X) + \dots + f_M^2(X) = 1 \Rightarrow \sum_{m=1}^{M} f_{m}^2 = 1$. A convergência para a frente ótima é alcançada após o mínimo global de $g(X_M ) = 0$. 
+
+\begin{align*}
+\textbf{Min.}\quad &f_1(X)=(1+g(X_M))\; cos(x_1\pi/2) \dots cos(x_{M-2}\pi/2)\; cos(x_{M-1}\pi/2),\\
+\textbf{Min.}\quad &f_2(X)=(1+g(X_M))\; cos(x_1\pi/2)\dots cos(x_{M-2}\pi/2) \; sin(x_{M-1}\pi/2),\\
+\textbf{Min.}\quad &f_3(X)=(1+g(X_M))\; cos(x_1\pi/2)\dots sin(x_{M-2}\pi/2),\\
+&\vdots\\
+\textbf{Min.}\quad &f_M(X)=(1+g(X_M))\;sin(x_1\pi/2),\\
+\textbf{com}\quad &g(X_M) = \sum\nolimits_{X_I\in X_M} (x_i - 0.5)^2,\\
+\quad &0\le x_i\le 1,\;\;\; \text{para } i = 1,2,\dots, n.
+\end{align*}
+
+\begin{figure}[H]
+    \centering  
+    \resizebox{0.90\textwidth}{!}{\includegraphics{figuras/benchmarks/dtlz2.jpeg}}   
+    \caption{\\Benchmark \textit{\nameref{sec:DTLZ2}}  ($M$ = 3, $N$ = 12 e $K$ = 10).\\
+    Algoritmo \textit{NSGA-III}  (população = 150, gerações = 300 e semente gerada automaticamente, descrita na \textit{seção \ref{section:sementes}}).}    
+    \label{DTL2}
+\end{figure}
+
+
+\subsection*{DTLZ3}
+\addcontentsline{toc}{subsection}{DTLZ3}
+\label{sec:DTLZ3}
+\medskip
+
+A superfície ótima de Pareto está localizada no primeiro octante de uma esfera, definida por $f_1^2(X) + f_2^2(X) + \dots + f_M^2(X) = 1 \Rightarrow \sum_{m=1}^{M} f_{m}^2 = 1$. A convergência para a frente ótima é alcançada após o mínimo global de $g(X_M ) = 0$. Algoritmos podem ficar presos a $(3^k-1)$ frentes de Pareto ótimas locais, todas paralelas à frente de Pareto global, dificultando a convergência. 
+
+\begin{align*}
+\textbf{Min.}\quad &f_1(X)=(1+g(X_M))cos(x_1\pi/2)\dots cos(x_{M-2}\pi/2)\; cos(x_{M-1}\pi/2),\\
+\textbf{Min.}\quad &f_2(X)=(1+g(X_M))cos(x_1\pi/2)\dots cos(x_{M-2}\pi/2)\; sin(x_{M-1}\pi/2),\\
+\textbf{Min.}\quad &f_3(X)=(1+g(X_M))cos(x_1\pi/2)\dots sin(x_{M-2}\pi/2),\\
+&\vdots\\
+\textbf{Min.}\quad &f_M(X)=(1+g(X_M))\;sin(x_1\pi/2)\\
+\textbf{com}\quad &g(X_M) = 100\left[ |x_M|+ \sum\nolimits_{X_I\in X_M} (x_i - 0.5)^2-cos(20\pi (x_i-0.5))\right],\\
+\quad &0\le x_i\le 1,\;\;\; \text{para } i = 1,2,\dots, n.
+\end{align*}
+
+\begin{figure}[H]
+    \centering  
+    \resizebox{0.90\textwidth}{!}{\includegraphics{figuras/benchmarks/dtlz3_.jpeg}}   
+    \caption{\\Benchmark \textit{\nameref{sec:DTLZ3}}  ($M$ = 3, $N$ = 7 e $K$ = 5).\\
+    Algoritmo \textit{RVEA}  (população = 150, gerações = 300 e semente gerada automaticamente, descrita na \textit{seção \ref{section:sementes}}).}    
+    \label{DTL3_}
+\end{figure}
+
+
+\subsection*{DTLZ4}
+\addcontentsline{toc}{subsection}{DTLZ4}
+ \label{sec:DTLZ4}
+
+\medskip
+
+A superfície ótima de Pareto está localizada no primeiro octante de uma esfera, definida por $f_1^2(X) + f_2^2(X) + \dots + f_M^2(X) = 1 \Rightarrow \sum_{m=1}^{M} f_{m}^2 = 1$. A convergência para a frente ótima é alcançada após o mínimo global de $g(X_M ) = 0$. Este problema utiliza um mapeamento de variáveis paramétricas com $\theta$ e, nesta formulação, adota $\alpha=100$. Sua finalidade é testar a capacidade dos algoritmos de alcançar boa diversidade de soluções, que podem se concentrar nos planos $f_M \;-\;f_1$.
+
+\begin{align*}
+\textbf{Min.}\quad &f_1(X)=(1+g(X_M))\; cos(x_1^\alpha\pi/2) \dots cos(x_{M-2}^\alpha\pi/2)\; cos(x_{M-1}^\alpha\pi/2),\\
+\textbf{Min.}\quad &f_2(X)=(1+g(X_M))\; cos(x_1^\alpha\pi/2)\dots cos(x_{M-2}^\alpha\pi/2) \; sin(x_{M-1}^\alpha\pi/2),\\
+\textbf{Min.}\quad &f_3(X)=(1+g(X_M))\; cos(x_1^\alpha\pi/2)\dots sin(x_{M-2}^\alpha\pi/2),\\
+&\vdots\\
+\textbf{Min.}\quad &f_M(X)=(1+g(X_M))\;sin(x_1^\alpha\pi/2),\\
+\textbf{com}\quad &g(X_M) = \sum\nolimits_{X_I\in X_M} (x_i - 0.5)^2,\\
+\quad &0\le x_i\le 1,\;\;\; \text{para } i = 1,2,\dots, n.
+\end{align*}
+
+\begin{figure}[H]
+    \centering  
+    \resizebox{0.90\textwidth}{!}{\includegraphics{figuras/benchmarks/dtlz4.jpeg}}   
+    \caption{\\Benchmark \textit{\nameref{sec:DTLZ4}}  ($M$ = 3, $N$ = 12 e $K$ = 10).\\
+    Algoritmo \textit{RVEA}  (população = 100, gerações = 200 e semente = 42).}    
+    \label{DTL4}
+\end{figure}
+
+
+\subsection*{DTLZ5}
+\addcontentsline{toc}{subsection}{DTLZ5}
+ \label{sec:DTLZ5}
+\medskip
+
+A superfície ótima de Pareto está localizada sobre uma curva, definida por $f_1^2(X) + f_2^2(X) + \dots + f_M^2(X) = 1 \Rightarrow \sum_{m=1}^{M} f_{m}^2 = 1$. A convergência para a frente ótima é alcançada após o mínimo global de $g(X_M ) = 0$. Este problema testa a capacidade do algoritmo de encontrar boas soluções quando a superfície ótima de Pareto é uma curva.
+
+\begin{align*}
+\textbf{Min.}\quad &f_1(x)=(1+g(X_M))cos(\theta_1\pi/2)\dots cos(\theta_{M-2}\pi/2)\; cos(\theta_{M-1}\pi/2),\\
+\textbf{Min.}\quad &f_2(x)=(1+g(X_M))cos(\theta_1\pi/2)\dots cos(\theta_{M-2}\pi/2)\; sin(\theta_{M-1}\pi/2),\\
+\textbf{Min.}\quad &f_3(x)=(1+g(X_M))cos(\theta_1\pi/2)\dots sin(\theta_{M-2}\pi/2),\\
+&\vdots\\
+\textbf{Min.}\quad &f_M(x)=(1+g(X_M))\;sin(\theta_1\pi/2)\\
+\textbf{com}\quad & \theta_1=x_1,\quad \theta_i =\frac{\pi}{4(1+g(X_M))} (1+2g(X_M)x_i), \;\;\; \text{para } i = 2,3,\dots, (M-1),  \\
+\quad &g(X_M) = \sum\nolimits_{X_I\in X_M} (x_i - 0.5)^2,\\
+\quad &0\le x_i\le 1,\;\;\; \text{para } i = 1,2,\dots, n.
+\end{align*}
+
+\begin{figure}[H]
+    \centering  
+    \resizebox{0.90\textwidth}{!}{\includegraphics{figuras/benchmarks/dtlz5.jpeg}}   
+    \caption{\\Benchmark \textit{\nameref{sec:DTLZ5}}  ($M$ = 3, $N$ = 12 e $K$ = 10).\\
+    Algoritmo \textit{MOEA/D}  (população = 150, gerações = 300 e semente gerada automaticamente, descrita na \textit{seção \ref{section:sementes}}).}    
+    \label{DTL5}
+\end{figure}
+
+A transformação aplicada à variável $\theta_i$ reduz os graus de liberdade no espaço objetivo, fazendo com que a frente ótima de Pareto tenha dimensão menor que $M-1$. Ao plotar $f_M$ com qualquer outra função objetivo em um gráfico bidimensional, obtém-se a curva:
+
+\begin{figure}[H]
+    \centering  
+    \resizebox{0.90\textwidth}{!}{\includegraphics{figuras/benchmarks/dtlz5_2D.jpeg}}   
+    \caption{\\Benchmark \textit{\nameref{sec:DTLZ5}}  ($M$ = 3, $N$ = 12 e $K$ = 10).\\
+    Algoritmo \textit{MOEA/D}  (população = 150, gerações = 300 e semente gerada automaticamente, descrita na \textit{seção \ref{section:sementes}}).}    
+    \label{DTL5_2D}
+\end{figure}
+
+\subsection*{DTLZ6}
+\addcontentsline{toc}{subsection}{DTLZ6}
+ \label{sec:DTLZ6}
+ \medskip
+
+Este problema é semelhante ao DTLZ5, com uma superfície ótima de Pareto localizada em uma curva, definida por $f_1^2(X) + f_2^2(X) + \dots + f_M^2(X) = 1 \Rightarrow \sum_{m=1}^{M} f_{m}^2 = 1$ e convergência associada ao mínimo global de $g(X_M ) = 0$. No entanto, sua frente ótima de Pareto corresponde a $x_i = 0,\;\;\;\; \forall x_i \in X_M$. Essa mudança aumenta a dificuldade de convergência do algoritmo, pois pode fazer com que uma superfície dominada seja interpretada como a verdadeira frente ótima.
+
+\begin{align*}
+\textbf{Min.}\quad &f_1(x)=(1+g(X_M))cos(\theta_1\pi/2)\dots cos(\theta_{M-2}\pi/2)\; cos(\theta_{M-1}\pi/2),\\
+\textbf{Min.}\quad &f_2(x)=(1+g(X_M))cos(\theta_1\pi/2)\dots cos(\theta_{M-2}\pi/2)\; sin(\theta_{M-1}\pi/2),\\
+\textbf{Min.}\quad &f_3(x)=(1+g(X_M))cos(\theta_1\pi/2)\dots sin(\theta_{M-2}\pi/2),\\
+&\vdots\\
+\textbf{Min.}\quad &f_M(x)=(1+g(X_M))\;sin(\theta_1\pi/2)\\
+\textbf{com}\quad & \theta_1=x_1,\quad \theta_i =\frac{\pi}{4(1+g(X_M))} (1+2g(X_M)x_i), \;\;\; \text{para } i = 2,3,\dots, (M-1),  \\
+\quad &g(X_M) = \sum\nolimits_{X_I\in X_M} x_i^{0.1}\\
+\quad &0\le x_i\le 1,\;\;\; \text{para } i = 1,2,\dots, n.
+\end{align*}
+
+
+
+\begin{figure}[H]
+    \centering  
+    \resizebox{0.90\textwidth}{!}{\includegraphics{figuras/benchmarks/dtlz6.jpeg}}   
+    \caption{\\Benchmark \textit{\nameref{sec:DTLZ6}}  ($M$ = 3, $N$ = 12 e $K$ = 10).\\
+    Algoritmo \textit{SPEA-II}  (população = 150, gerações = 300 e semente = 42).}    
+    \label{DTL6}
+\end{figure}
+
+
+Assim como na DTLZ5, a transformação aplicada à variável $\theta_i$ reduz os graus de liberdade no espaço objetivo, fazendo com que a frente ótima de Pareto tenha dimensão menor que $M-1$. Ao plotar $f_M$ com qualquer outra função objetivo em um gráfico bidimensional, obtém-se a curva:
+
+\begin{figure}[H]
+    \centering  
+    \resizebox{0.90\textwidth}{!}{\includegraphics{figuras/benchmarks/dtlz6_2D.jpeg}}   
+    \caption{\\Benchmark \textit{\nameref{sec:DTLZ6}}  ($M$ = 3, $N$ = 12 e $K$ = 10).\\
+    Algoritmo \textit{SPEA-II}  (população = 150, gerações = 300 e semente = 42).}    
+    \label{DTL6_2D}
+\end{figure}
+
+ \item \textbf{Problemas de teste com frente ótima de Pareto disjunta}\\
+ 
+ \subsection*{DTLZ7}
+ \addcontentsline{toc}{subsection}{DTLZ7}
+ \label{sec:DTLZ7}
+ 
+O problema possui $2^{M-1}$ regiões desconectadas da frente ótima de Pareto no espaço de busca. A função $h$ confere natureza não convexa ao problema. A frente ótima de Pareto corresponde a $x_i=0$ para todo $x_i\in X_M$, o que implica $g(\boldsymbol{X_M})=1$.
+
+\begin{align*}
+\textbf{Min.}\quad &f_1(X_1)=x_1,\\
+\textbf{Min.}\quad &f_2(X_2)   = x_2,\\
+&\vdots\\
+\textbf{Min.}\quad &f_{M-1}(X_{M-1})  = x_{M-1},\\
+\textbf{Min.}\quad &f_M(X) = (1+g(X_M))\;h(f_1,\;f_2,\;\dots,\; f_{M-1},\;g),\\
+\textbf{com}\quad & g(X_M) = 1 + \frac{9}{ \big|  X_M \big|} \sum\nolimits_{X_I\in X_M} x_i,\\ 
+\quad &h(f_1,\;f_2,\;\dots,\; f_{M-1},\;g) = M - \sum\nolimits_{i = 1}^{M - 1}\Bigg[ \frac{f_i}{1+g}(1+\sin(3\pi f_i))\Bigg], \\
+\quad &0\le x_i\le 1,\;\;\; \text{para } i = 1,2,\dots, n.
+\end{align*} 
+
+A superfície ótima de Pareto do problema, caracterizada por frentes desconectadas, necessita de soluções não dominadas que cubram corretamente o espaço objetivo. Isso não pode ser obtido apenas com amostragem aleatória de pontos.
+
+
+
+
+
+\begin{figure}[H]
+    \centering  
+    \resizebox{0.90\textwidth}{!}{\includegraphics{figuras/benchmarks/dtlz7.jpeg}}   
+    \caption{\\Benchmark \textit{\nameref{sec:DTLZ7}}  ($M$ = 3, $N$ = 12 e $K$ = 10).\\
+    Algoritmo \textit{SPEA-II}  (população = 150, gerações = 300 e semente gerada automaticamente, descrita na \textit{seção \ref{section:sementes}}).}    
+    \label{DTL7}
+\end{figure}
+
+
+\end{enumerate}
+\medskip
+
+\item \textbf{Abordagem por superfície de restrição}
+
+\begin{enumerate}[leftmargin=6pt,label=\theenumi.\arabic*]
+    \item \textbf{Definir um espaço objetivo}\medskip  
+    
+    Diferentemente da abordagem anterior, na qual o espaço objetivo é construído após a definição da frente de Pareto, nesta abordagem o espaço objetivo é definido inicialmente com limites inferiores e superiores.
+    O espaço objetivo é definido com dimensão $M$, sem impor qualquer estrutura relacionada à frente de Pareto ótima.\medskip  
+    
+   \item \textbf{Eliminar parte do espaço objetivo}\medskip   
+   
+    Utilizando formas simples, como um hipercubo, constrói-se inicialmente o espaço objetivo. Esse espaço pode ser recortado por um conjunto de restrições.
+    As restrições lineares a seguir delimitam uma região viável do espaço objetivo.
+\[
+g_{j}(X) = f_M(X) + 4f_j(X) - 1 \geq 0
+\]
+\[
+g_{M}(X) = 2 f_M(X) + {\min\limits_{\substack{\scriptstyle i,j=1\\ \scriptstyle i\#j}}^{ M-1 }} \; \big[f_i(X)+f_j(X)\big] \geq 0
+\]
+\medskip  
+
+  \item \textbf{Mapear variáveis de decisão no espaço objetivo}\medskip   
+  
+   As variáveis de decisão devem ser particionadas em subconjuntos associados a cada função objetivo, conforme ilustrado a seguir:
+\begin{align*}
+f_1(x)     & = [\:x_{1\;\;} , x_{2\;\;} , x_{3\;\;}],\\
+f_2(x)     & = [\:x_{4\;\;} , x_{5\;\;} , x_{6\;\;}],\\
+\vdots & \\
+f_{M-1}(x) & = [\:x_{7\;\;} , x_{8\;\;} , x_{9\;\;}],\\
+f_M(x)     &= [\:x_{10} , x_{11} , x_{12}\:],\\
+\end{align*}
+  Cada subconjunto é utilizado no cálculo da função objetivo $\boldsymbol{f_j(x)}$ definida por:
+\[
+f_{j}(X)=    \frac{1}{\big[\frac{n}{M}\big]}  \sum\nolimits_{i = \big[(\text{ j - 1 })\frac{n}{M}\big]}^{\big[j\frac{n}{M}\big]}\:x_i,\:\:\:\:j = 1,2,\dots,M
+\]
+\textbf{Problemas de teste}\\
+
+\subsection*{DTLZ8}
+\addcontentsline{toc}{subsection}{DTLZ8}
+ \label{sec:DTLZ8}
+\medskip
+
+O problema está definido por:
+\[
+f_{j}(X)=    \frac{1}{\big[\frac{n}{M}\big]}  \sum\nolimits_{i = \big[(\text{ j - 1 })\frac{n}{M}\big]}^{\big[j\frac{n}{M}\big]}\:x_i,\:\:\:\:j = 1,2,\dots,M
+\]
+\[
+g_{j}(X) = f_M(X) + 4f_j(X) - 1 \geq 0 , \;\;\;\;para\;\; j = 1,2,\dots,(M-1)
+\]
+\[
+g_{M}(X) = 2 f_M(X) + {\min\limits_{\substack{\scriptstyle i,j=1\\ \scriptstyle i\#j}}^{ M-1 }} \; \big[f_i(X)+f_j(X)\big] \geq 0
+\]
+As restrições são definidas a partir das funções objetivo. As primeiras $(M-1)$ restrições $g_j$ estão associadas às funções objetivo $f_1, f_2, \dots, f_{M-1}$, enquanto a restrição $g_M$ está associada à função objetivo $f_M$.
+\[
+\boldsymbol{\normalsize{
+\left.
+\begin{aligned}
+f_1(x)     & = [\:x_{1\;\;} , x_{2\;\;} , x_{3\;\;}],\\
+f_2(x)     & = [\:x_{4\;\;} , x_{5\;\;} , x_{6\;\;}],\\
+\vdots & \\
+f_{M-1}(x) & = [\:x_{7\;\;} , x_{8\;\;} , x_{9\;\;}]\\
+\end{aligned}
+\;\;\right\}
+g_{j}
+}
+}
+\]
+\[
+\boldsymbol{\normalsize{
+\left.
+\begin{aligned}
+&\;\;\;f_M(x)     = [\:x_{10} , x_{11} , x_{12}\:]
+\end{aligned}
+\right\}
+g_{M}
+}
+}
+\]
+\medskip  
+
+A fronteira da região viável é determinada pelas restrições $\boldsymbol{g_j(x)}$ e
+$\boldsymbol{g_M(x)}$, cuja interseção define a geometria da frente de Pareto. As restrições cortam o espaço objetivo e definem uma região viável. A frente de Pareto ótima corresponde ao conjunto de soluções não dominadas da região viável e é aproximada pelos algoritmos evolucionários multiobjetivo (MOEAs).
+\begin{figure}[H]
+    \centering  
+    \resizebox{0.90\textwidth}{!}{\includegraphics{figuras/benchmarks/dtlz8.jpeg}}   
+    \caption{\\Benchmark \textit{\nameref{sec:DTLZ8}}  ($M$ = 3, $n$ = 30.)\\ 
+    Algoritmo \textit{NSGA-III}  (população = 150, gerações = 500 e semente = 42).}    
+    \label{DTL8}
+\end{figure}
+
+
+\subsection*{DTLZ9}
+\addcontentsline{toc}{subsection}{DTLZ9}
+\label{sec:DTLZ9}
+\medskip
+
+O problema está definido por:
+\[
+f_{j}(X)=    \frac{1}{\big[\frac{n}{M}\big]}  \sum\nolimits_{i = \big[(\text{ j - 1 })\frac{n}{M}\big]}^{\big[j\frac{n}{M}\big]}\:x_i^{0.1},\:\:\:\:j = 1,2,\dots,M
+\]
+\[
+g_{j}(X) = f_M^2(X) + f_j^2(X) - 1 \geq 0, \;\;\;\;para\;\; j = 1,2,\dots,(M-1)
+\]
+\medskip  
+
+As restrições são definidas a partir das funções objetivo. As primeiras $(M-1)$ restrições $g_j$ estão associadas às funções objetivo $f_1, f_2, \dots, f_{M-1}$, enquanto a restrição $g_M$ está associada à função objetivo $f_M$.
+\[
+\left.
+\begin{aligned}
+f_1(x)     & = [\:x_{1\;\;} , x_{2\;\;} , x_{3\;\;}],\\
+f_2(x)     & = [\:x_{4\;\;} , x_{5\;\;} , x_{6\;\;}],\\
+\vdots & \\
+f_{M-1}(x) & = [\:x_{7\;\;} , x_{8\;\;} , x_{9\;\;}]\\
+\end{aligned}
+\;\;\right\}
+g_{j}
+\]
+\[
+\left.
+\begin{aligned}
+&\;\;\;f_M(x)     = [\:x_{10} , x_{11} , x_{12}\:]
+\end{aligned}
+\right\}
+g_{M}
+\]
+A fronteira da região viável é determinada pelas restrições $\boldsymbol{g_j(x)}$, que cortam o espaço objetivo. A frente de Pareto é formada por uma curva caracterizada pela relação $f_1 = f_2, \dots, f_{M-1}$. A região preenchida com soluções ótimas concentra-se na parte central da curva. A fraca dominância das soluções pode apresentar, de forma equivocada, uma frente com dimensão maior ou uma superfície redundante.
+\begin{figure}[H]
+    \centering  
+    \resizebox{0.90\textwidth}{!}{\includegraphics{figuras/benchmarks/DTLZ9.jpeg}}   
+    \caption{\\Benchmark \textit{\nameref{sec:DTLZ9}}  ($M$ = 3, $n$ = 30).\\ 
+    Algoritmo \textit{NSGA-III}  (população = 150, gerações = 500 e semente = 42).}    
+    \label{DTLZ9 3D}
+\end{figure}
+A frente ótima de Pareto exibida é degenerada, com dimensão inferior a $M-1$, podendo ser representada em um gráfico 2D.
+\begin{figure}[H]
+    \centering  
+    \resizebox{0.90\textwidth}{!}{\includegraphics{figuras/benchmarks/DTLZ9_2D.jpeg}}   
+    \caption{\\Benchmark \textit{\nameref{sec:DTLZ9}}  ($M$ = 3, $n$ = 30).\\ 
+    Algoritmo \textit{NSGA-III}  (população = 150, gerações = 500 e semente = 42).}    
+    \label{DTLZ9 2D}
+\end{figure}
+
+
+
+
+
+
+\end{enumerate}
+\end{enumerate}
+
+\medskip  
+
+\section{Conjunto de problemas de benchmark DPF}
+\label{sec:denegerados}
+Problemas de otimização do mundo real podem apresentar espaços objetivos nos quais nem todos os objetivos são conflitantes entre si. Essa redundância pode produzir, em certos casos, uma frente ótima de Pareto com dimensão menor que $M-1$. 
+
+Um exemplo de problema de benchmark degenerado é o DTLZ5 de \citet{deb2005dtlz}, que possui uma frente ótima de Pareto unidimensional. A transformação aplicada à variável $\theta_i$ torna todos os objetivos redundantes no espaço de $M-1$ objetivos. Para um problema com dez objetivos, é possível visualizar a frente ótima de Pareto plotando apenas um objetivo dentro do subconjunto $M-1$ e o objetivo $M$.
+
+
+\begin{figure}[H]
+    \centering  
+    \resizebox{0.90\textwidth}{!}{\includegraphics{figuras/benchmarks/dtlz5_degenerado_2D.jpeg}}   
+    \caption{\\Benchmark \textit{\nameref{sec:DTLZ5}}  ($M$ = 10, $n$ = 19), plotando os objetivos $f_1,\;f_9$.}    
+    \label{DTLZ5 2D degenerada}
+\end{figure}
+Os problemas de teste \textbf{DPF} \citet{zhen2018dpf} são definidos com objetivos essenciais $\boldsymbol{\gamma(x)} = (\gamma_1(x),\; \gamma_2(x) \dots \gamma_d(x))$ conflitantes entre si e objetivos do problema $\boldsymbol{f(x)} = (f_1(x),\; f_2(x) \dots f_d(x))$. Esses problemas, baseados na degeneração da frente ótima de Pareto, estão divididos em três características:
+
+\begin{enumerate}[leftmargin=15pt]
+\medskip
+
+    \item \textbf{Redundância explícita}
+    \medskip 
+    \begin{enumerate}[leftmargin=10pt,label*=\arabic*.]
+    \item \textbf{Construção do problema}
+    \label{item:construcao_explicito}
+    \medskip
+    
+    \begin{enumerate}[leftmargin=10pt,label*=\arabic*.]
+        \item \textbf{frente ótima de Pareto}
+            \medskip
+            
+         Para $d$ objetivos essenciais, define-se o número de funções objetivo, resultando em uma superfície paramétrica compreendida em $d-1$ variáveis de decisão. Nessa construção, nenhum objetivo recebe valor negativo e todos os objetivos são conflitantes entre si. A frente ótima de Pareto do problema a seguir representa um hiperplano linear.
+     \begin{align*}
+\quad &\gamma_1\boldsymbol{(x)}=\frac{1}{2}x_1 x_2...x_{d-1};\\
+\quad &\gamma_2\boldsymbol{(x)}=\frac{1}{2}x_1 x_2...(1-x_{d-1});\\
+\vdots & \\
+\quad &\gamma_d\boldsymbol{(x)}=\frac{1}{2}(1-x_1);\\
+\end{align*}
+         
+        \item \textbf{Espaço objetivo}
+      \medskip
+      
+       \begin{enumerate}[leftmargin=10pt,label*=\arabic*.]    
+    \item \textbf{Função multimodal}
+    \medskip
+    
+    Define-se uma superfície extrema, paralela à frente ótima de Pareto definida no passo anterior. A função multimodal $\boldsymbol{g(x^r)}$ aumenta o espaço de busca viável, criando uma camada superior à superfície da frente ótima de Pareto. O espaço de busca dos objetivos pode ser descrito como:
+
+
+\begin{align*}
+\quad &f_1\boldsymbol{(x)}=\gamma_1\boldsymbol{(x)}=\frac{1}{2}x_1 x_2...x_{d-1}(1+g(\boldsymbol{x}^r));\\
+\quad &f_2\boldsymbol{(x)}=\gamma_2\boldsymbol{(x)}=\frac{1}{2}x_1 x_2...(1-x_{d-1})(1+g(\boldsymbol{x}^r));\\
+\vdots & \\
+\quad &f_{d}\boldsymbol{(x)}=\gamma_d\boldsymbol{(x)}=\frac{1}{2}(1-x_1)(1+g(\boldsymbol{x}^r));\\
+\end{align*}
+
+\item \textbf{Redundância}
+\medskip
+
+ Os objetivos redundantes aparecem explicitamente no espaço dos objetivos, fazendo parte do problema de otimização, definido como:
+    \medskip
+    
+    $\boldsymbol{\underbrace{\underbrace{f_1(x),\;f_{d-1}(x),\;f_d(x)}_{\gamma_d},\;\underbrace{f_{d+1}(x),\;\dots,\;f_{M}(x)}_{M-d}}_{M}}$
+    \medskip
+    
+    Os objetivos essenciais do subconjunto $\gamma_d$ fazem parte do conjunto de objetivos do problema $M$. Os objetivos redundantes do subconjunto $M-d$ são produtos matriciais dos objetivos $(\gamma_1,\dots,\gamma_{d-1},\gamma_d)$ e, portanto, são linearmente correlacionados com os objetivos essenciais $\gamma_d$.  
+        \medskip
+
+A redundância envolve $\boldsymbol{m-d}$ objetivos, com $\boldsymbol{(u_1,\;u_2,\dots,u_{m-d})}$ vetores-coluna compostos por $\boldsymbol{d}$ elementos não negativos. Esses objetivos redundantes são linearmente correlacionados com os objetivos essenciais $d$. 
+\begin{align*}
+\quad &f_{d+1}\boldsymbol{(x)}= (f_1\boldsymbol{(x)},\;f_2\boldsymbol{(x)},\dots,\;f_d\boldsymbol{(x)})\;u_{1};\\
+\vdots & \\
+\quad &f_{m}\boldsymbol{(x)}= (f_1\boldsymbol{(x)},\;f_2\boldsymbol{(x)},\;\dots,\;f_d\boldsymbol{(x)})\;u_{m-d};\\
+\end{align*}
+  \end{enumerate}     
+        \item \textbf{Espaço de decisão}
+        \medskip
+
+Formado por $\boldsymbol{n = d + k -1}$ variáveis de decisão, em que o primeiro subconjunto $\boldsymbol{d-1}$ define a dimensão da frente ótima de Pareto, e o segundo subconjunto $\boldsymbol{|X^r}|$ é denotado pelas $k$ últimas variáveis de decisão, isto é, $\boldsymbol{(x_d,\dots,x_n)}$.
+
+\[
+\boldsymbol{ \large{ \underbrace{x_1, x_2,\dots,x_{d-1}}_{d-1}\;, \;\underbrace{x_d, \dots, x_n}_{x^r}}}
+\]
+\medskip
+
+\textbf{Convergência}
+\medskip
+
+A frente ótima de Pareto é obtida quando $g(x^r) = 0$, condição satisfeita para as variáveis de decisão $x^r=(x_d,\dots,x_n)$ e para os objetivos $f_1(X) + f_2(X) + \dots + f_d(X) = \frac{1}{2} \Rightarrow \sum_{d=1}^{n} f_d = \frac{1}{2}$.
+\begin{align*}
+\quad &g(\boldsymbol{x}^r)=100 \bigg[k+\displaystyle\sum_{i = d}^n (x_i-0.5)^2 - \cos(20\pi(x_i-0.5))\bigg]\\
+\end{align*}
+
+\textbf{Objetivos essenciais}
+\medskip
+
+Os objetivos $(f_1(x) = \gamma_1(x)\;,\;f_2(x) = \gamma_2(x),\;f_3(x) = \gamma_3(x))$, plotados nos gráficos \textit{\ref{DPF1_M_4}} e \textit{\ref{DPF2_M_4}}, mostram a frente ótima de Pareto dos problemas \textbf{DPF1} e \textbf{DPF2}, com objetivos essenciais $d=3$. Nesse tipo de redundância explícita, um algoritmo pode encontrar boas soluções identificando objetivos essenciais e ignorando objetivos redundantes. 
+
+\begin{figure}[H]
+    \centering  
+    \resizebox{0.75\textwidth}{!}{\includegraphics{figuras/benchmarks/dpf1_M4.jpeg}}   
+    \caption{\\Benchmark \textit{\nameref{sec:DPF1}}  ($M$ = 4, $d$ = 3, $N$ = 7 e $K$ = 5).\\
+    Algoritmo \textit{SPEA-II}  (população = 150, gerações = 500 e semente = 42).}    
+    \label{DPF1_M_4}
+\end{figure}
+\medskip
+
+   \begin{figure}[H]
+    \centering  
+    \resizebox{0.75\textwidth}{!}{\includegraphics{figuras/benchmarks/dpf2_M4.jpeg}}   
+    \caption{\\Benchmark \textit{\nameref{sec:DPF2}}  ($M$ = 4, $d$ = 3, $N$ = 7 e $K$ = 5).\\
+    Algoritmo \textit{NSGA-III}  (população = 150, gerações = 500 e semente = 42).}    
+    \label{DPF2_M_4}
+\end{figure}
+
+      
+    \end{enumerate}
+  \end{enumerate}
+
+
+    
+\begin{enumerate}[leftmargin=6pt,label=\theenumi.\arabic*]
+    \item \textbf{Problemas degenerados com redundância explícita e frente ótima de Pareto contínua}\\
+\medskip
+
+\subsection*{DPF1}
+\addcontentsline{toc}{subsection}{DPF1}
+ \label{sec:DPF1}
+\medskip
+
+O problema tem como frente ótima de Pareto a figura geométrica de um hiperplano linear, baseada na \textbf{DTLZ1} de \citet{deb2005dtlz} e detalhada na seção \ref{sec:DTLZ1}. Ele segue a mesma forma de construção para problemas degenerados com redundância explícita, detalhada no item \ref{item:construcao_explicito}.
+
+\begin{align*}
+\quad &f_1\boldsymbol{(x)}=\gamma_1\boldsymbol{(x)}=\frac{1}{2}x_1 x_2...x_{d-1}(1+g(\boldsymbol{x}^r));\\
+\quad &f_2\boldsymbol{(x)}=\gamma_2\boldsymbol{(x)}=\frac{1}{2}x_1 x_2...(1-x_{d-1})(1+g(\boldsymbol{x}^r));\\
+\vdots & \\
+\quad &f_{d}\boldsymbol{(x)}=\gamma_d\boldsymbol{(x)}=\frac{1}{2}(1-x_1)(1+g(\boldsymbol{x}^r));\\
+\quad &f_{d+1}\boldsymbol{(x)}= (f_1\boldsymbol{(x)},\;f_2\boldsymbol{(x)},\dots,\;f_d\boldsymbol{(x)})\;u_{1};\\
+\vdots & \\
+\quad &f_{m}\boldsymbol{(x)}= (f_1\boldsymbol{(x)},\;f_2\boldsymbol{(x)},\;\dots,\;f_d\boldsymbol{(x)})\;u_{m-d};\\
+\textbf{sujeito a}\quad &0\le x_i\le 1,\;\;\; \text{para } i = 1,2,\dots, n;\\
+\textbf{com}\quad &g(\boldsymbol{x}^r)=100 \bigg[k+\displaystyle\sum_{i = d}^n (x_i-0.5)^2 - \cos(20\pi(x_i-0.5))\bigg]\\
+\end{align*}
+
+O problema precisa de ao menos três objetivos essenciais $\boldsymbol{d}$ para que sua frente ótima de Pareto tenha dimensão $\boldsymbol{m-1}$. No gráfico \textit{\ref{DPF1 M = 3}}, apresenta-se um problema configurado com número inferior ao mínimo de objetivos essenciais exigido.
+
+\begin{figure}[H]
+    \centering  
+    \resizebox{0.90\textwidth}{!}{\includegraphics{figuras/benchmarks/dpf1_M3.jpeg}}   
+    \caption{\\Benchmark \textit{\nameref{sec:DPF1}}  ($M$ = 3, $d$ = 2, $N$ = 6 e $K$ = 5).\\
+    Algoritmo \textit{SPEA-II}  (população = 150, gerações = 300 e semente = 42).}    
+    \label{DPF1 M = 3}
+\end{figure}
+
+
+\item \textbf{Problemas degenerados com redundância explícita e frente ótima de Pareto disjunta}\\
+\medskip
+
+
+\subsection*{DPF2}
+\addcontentsline{toc}{subsection}{DPF2}
+ \label{sec:DPF2}
+\medskip
+
+O problema possui uma frente disjunta com ${2^{M-1}}$ frentes ótimas de Pareto, detalhada na seção \textit{\nameref{sec:DTLZ3}}. Ele segue a mesma forma de construção para problemas degenerados com redundância explícita, detalhada no item \ref{item:construcao_explicito}.
+
+
+\begin{align*}
+\quad &f_1\boldsymbol{(x)}=\gamma_1\boldsymbol{(x)}=x_1;\\
+\vdots & \\
+\quad &f_{d-1}\boldsymbol{(x)}=\gamma_{d-1}\boldsymbol{(x)}=x_{d-1};\\
+\quad &f_{d}\boldsymbol{(x)}=\gamma_{d}\boldsymbol{(x)}= (d - \sum_{i = 1}^{d - 1} \frac{f_i\boldsymbol{(x)}}{1+g(\boldsymbol{x}^r)}(1+\sin(3\pi f_i\boldsymbol{(x)})))(1+g(\boldsymbol{x}^r));\\
+\quad &f_{d+1}\boldsymbol{(x)}=\phi((f_1\boldsymbol{(x)},\;f_2\boldsymbol{(x)},\dots,f_{d}\boldsymbol{(x)})u_1);\\
+\vdots & \\
+\quad &f_{m}\boldsymbol{(x)}=\phi((f_1\boldsymbol{(x)},\;f_2\boldsymbol{(x)},\dots,f_{d}\boldsymbol{(x)})u_{m-d});
+\end{align*} 
+
+
+
+\begin{align*}
+\textbf{com}\quad & g(\boldsymbol{x}^r) = 1 + \frac{9}{k} \sum_{i=d}^n x_i;\\ 
+\textbf{sujeito a}\quad &0\le x_i\le 1,\;\;\; \text{para } i = 1,2,\dots, n\\
+\end{align*} 
+\end{enumerate}
+
+O problema tem uma frente ótima de Pareto com $\boldsymbol{d}=3$ objetivos essenciais. No gráfico \textit{\ref{DPF2 M = 3}}, apresenta-se um problema configurado com $d=2$.
+
+\begin{figure}[H]
+    \centering  
+    \resizebox{0.90\textwidth}{!}{\includegraphics{figuras/benchmarks/dpf2_M3.jpeg}}   
+    \caption{\\Benchmark \textit{\nameref{sec:DPF2}}  ($M$ = 3, $d$ = 2, $N$ = 6 e $K$ = 5).\\
+    Algoritmo \textit{NSGA-III}  (população = 150, gerações = 500 e semente = 42).}    
+    \label{DPF2 M = 3}
+\end{figure}
+
+    
+    \item \textbf{Redundância implícita}
+    
+    
+        \medskip
+    \begin{enumerate}[leftmargin=10pt,label*=\arabic*.]
+    \item \textbf{Construção do problema}
+    \label{item:construcao_implicita}
+    \medskip
+    
+    \begin{enumerate}[leftmargin=10pt,label*=\arabic*.]
+        \item \textbf{frente ótima de Pareto}
+            \medskip
+
+            
+         Para $d$ objetivos essenciais, define-se o número de funções objetivo, resultando em uma superfície paramétrica compreendida em $d-1$ variáveis de decisão. Nessa construção, nenhum objetivo recebe valor negativo e todos os objetivos são conflitantes entre si. A frente ótima de Pareto do problema a seguir representa um hiperplano linear.
+\begin{align*}
+\quad &\gamma_1\boldsymbol{(x)}=  (1-\cos({\theta_1})\dots\cos(\theta_{d-1}));\\
+\quad &\gamma_2\boldsymbol{(x)}=(1-\cos({\theta_1})\dots\cos(\theta_{d-2})\;\sin(\theta_{d-1}));\\
+&\vdots\\
+\quad &\gamma_{d-1}\boldsymbol{(x)}=(1-\cos({\theta_1})\;sin(\theta_{2}));\\
+\quad &\gamma_{d}\boldsymbol{(x)}=(1-sin(\theta_{1}))\\
+\quad & \theta_j =\frac{\pi}{2} x_j^{100}, \;\;\; \text{para } j\in \{1,\dots, d-1\},  \\
+\end{align*} 
+         
+        \item \textbf{Espaço objetivo}
+      \medskip
+      
+       \begin{enumerate}[leftmargin=10pt,label*=\arabic*.]    
+    \item \textbf{Função multimodal}
+    \medskip
+    
+    Define-se uma superfície extrema, paralela à frente ótima de Pareto definida no passo anterior. A função multimodal $\boldsymbol{g(x^r)}$ aumenta o espaço de busca viável, criando uma camada superior à superfície da frente ótima de Pareto. O espaço de busca dos objetivos pode ser descrito como:
+
+
+\begin{align*}
+\quad &\gamma_1\boldsymbol{(x)}=  (1-\cos({\theta_1})\dots\cos(\theta_{d-1}))(1+g(\boldsymbol{x}^r));\\
+\quad &\gamma_2\boldsymbol{(x)}=(1-\cos({\theta_1})\dots\cos(\theta_{d-2})\;\sin(\theta_{d-1}))(1+g(\boldsymbol{x}^r));\\
+&\vdots\\
+\quad &\gamma_{d-1}\boldsymbol{(x)}=(1-\cos({\theta_1})\;sin(\theta_{2}))(1+g(\boldsymbol{x}^r));\\
+\quad &\gamma_{d}\boldsymbol{(x)}=(1-sin(\theta_{1}))(1+g(\boldsymbol{x}^r));\\
+\quad & \theta_j =\frac{\pi}{2} x_j^{100}, \;\;\; \text{para } j\in \{1,\dots, d-1\},  \\
+\end{align*} 
+
+\item \textbf{Redundância}
+\medskip
+
+Diferentemente da redundância explícita, na qual os objetivos redundantes são predeterminados no subconjunto $M-d$ e correlacionados com os objetivos essenciais $d$, aqui o número de objetivos essenciais é inferior ao número total de objetivos do problema.
+ \medskip
+  \medskip
+ 
+    $\boldsymbol{\underbrace{f_1(x),\;\dots,f_{d-1}(x)}_{d-1},\;\underbrace{f_d(x),\;f_{d+1}(x),\;\dots,f_{m-1}(x),\;f_m(x)}_{\text{redundância implícita}}} $
+   \medskip
+  \medskip
+  \medskip
+
+Definição dos objetivos redundantes implícitos:
+
+\begin{align*}
+\quad &f_{d}\boldsymbol{(x)}=\min(\gamma_{d}\boldsymbol{(x)},\eta_{\;1});\\
+\quad &f_{d+1}\boldsymbol{(x)}= \min(\max(\gamma_{d}\boldsymbol{(x)},\eta_{\;1}),\eta_{\;2}) ;\\
+\vdots & \\
+\quad &f_{m-1}\boldsymbol{(x)}=\min(\max(\gamma_{d}\boldsymbol{(x)},\eta_{m-d-1}),\eta_{m-d});\\
+\quad &f_{m}\boldsymbol{(x)}=\max(\gamma_{d}\boldsymbol{(x)},\eta_{m-d});\\
+\end{align*} 
+
+    Os objetivos essenciais do subconjunto $d$, representados por $(\gamma_1(x),\dots,\gamma_{d-1}(x),\gamma_d(x))$, são parcialmente lineares em relação aos objetivos $(f_d(x),\dots,f_m(x))$, por meio de um operador de transformação definido como $\min(\gamma_d(X),\eta_1)$. Esse operador insere uma variável $\eta$ com valor não linear, gerado por números pseudoaleatórios baseados no caos:
+    $c_i=\alpha \; \times\; c_{i-1}\;\times\;(1-c_{i-1})$
+  \end{enumerate} 
+   
+       \medskip
+             \medskip
+
+        \item \textbf{Espaço de decisão}
+        \medskip
+
+Formado por $\boldsymbol{n = d + k -1}$ variáveis de decisão, em que o primeiro subconjunto $\boldsymbol{d-1}$ define a dimensão da frente ótima de Pareto, e o segundo subconjunto $\boldsymbol{|X^r}|$ é denotado pelas $k$ últimas variáveis de decisão, isto é, $\boldsymbol{(x_d,\dots,x_n)}$.
+\[
+\boldsymbol{ \large{ \underbrace{x_1, x_2,\dots,x_{d-1}}_{d-1}\;, \;\underbrace{x_d, \dots, x_n}_{ x^r}}}
+\]
+\medskip
+
+\textbf{Convergência}
+\medskip
+
+A frente ótima de Pareto não pode ser alcançada completamente, mesmo após satisfazer $g(x^r) = 0$, devido à natureza degenerada implícita do problema.
+\begin{align*}
+\quad &g(\boldsymbol{x}^r) = \sum_{i=d}^n (x_i - 0.5)^2;\\
+\end{align*} 
+
+\textbf{Objetivos essenciais}
+\medskip
+
+Os objetivos $\boldsymbol{(f_1(x),\;f_2(x),\;f_3(x))}$, plotados no gráfico \textit{\ref{DPF3_M4_v1}}, e os objetivos $\boldsymbol{(f_2(x),\;f_3(x),\;f_4(x))}$, plotados no gráfico \textit{\ref{DPF3_M4_v2}}, referem-se ao problema \textbf{DPF3} com redundância implícita. Eles mostram apenas partes do conjunto de soluções ótimas de Pareto, com objetivos essenciais $d = 3$. Algoritmos baseados em métodos de redução, com seleção de objetivos, não conseguem convergir nesse tipo de problema.
+
+\begin{figure}[H]
+    \centering  
+    \resizebox{0.75\textwidth}{!}{\includegraphics{figuras/benchmarks/dpf3_M4_v1.jpeg}}   
+    \caption{\\Benchmark \textit{\nameref{sec:DPF3}}  ($M$ = 4, $d$ = 3, $N$ = 7 e $K$ = 5).\\
+    Algoritmo \textit{MOEA/D}  (população = 150, gerações = 500 e semente = 42).}    
+    \label{DPF3_M4_v1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering  
+    \resizebox{0.75\textwidth}{!}{\includegraphics{figuras/benchmarks/dpf3_M4_v2.jpeg}}   
+    \caption{\\Benchmark \textit{\nameref{sec:DPF3}}  ($M$ = 4, $d$ = 3, $N$ = 7 e $K$ = 5).\\
+    Algoritmo \textit{MOEA/D}  (população = 150, gerações = 500 e semente = 42).}    
+    \label{DPF3_M4_v2}
+\end{figure}
+
+
+
+
+
+      
+    \end{enumerate}
+  \end{enumerate}
+    
+
+    
+
+    
+    \medskip
+
+\subsection*{DPF3}
+\addcontentsline{toc}{subsection}{DPF3}
+ \label{sec:DPF3}
+  \medskip
+
+    O problema possui uma frente ótima de Pareto detalhada na seção \textit{\nameref{sec:DTLZ4}} de \citet{deb2005dtlz}. Ele segue a mesma forma de construção para problemas degenerados com redundância implícita, detalhada no item \ref{item:construcao_implicita}.
+
+\begin{align*}
+\quad &f_1\boldsymbol{(x)}=\gamma_1\boldsymbol{(x)};\\
+\vdots & \\
+\quad &f_{d-1}\boldsymbol{(x)}=\gamma_{d-1}\boldsymbol{(x)};\\
+\quad &f_{d}\boldsymbol{(x)}=\min(\gamma_{d}\boldsymbol{(x)},\eta_{\;1});\\
+\quad &f_{d+1}\boldsymbol{(x)}= \min(\max(\gamma_{d}\boldsymbol{(x)},\eta_{\;1}),\eta_{\;2}) ;\\
+\vdots & \\
+\quad &f_{m-1}\boldsymbol{(x)}=\min(\max(\gamma_{d}\boldsymbol{(x)},\eta_{m-d-1}),\eta_{m-d});\\
+\quad &f_{m}\boldsymbol{(x)}=\max(\gamma_{d}\boldsymbol{(x)},\eta_{m-d});
+\end{align*} 
+
+
+
+\begin{align*}
+\textbf{sujeito a}\quad &0\le x_i\le 1,\;\;\; \text{para } i = 1,2,\dots, n\\
+\textbf{com}\quad &\gamma_1\boldsymbol{(x)}=  (1-\cos({\theta_1})\dots\cos(\theta_{d-1}))(1+g(\boldsymbol{x}^r));\\
+\quad &\gamma_2\boldsymbol{(x)}=(1-\cos({\theta_1})\dots\cos(\theta_{d-2})\;\sin(\theta_{d-1}))(1+g(\boldsymbol{x}^r));\\
+&\vdots\\
+\quad &\gamma_{d-1}\boldsymbol{(x)}=(1-\cos({\theta_1})\;sin(\theta_{2}))(1+g(\boldsymbol{x}^r));\\
+\quad &\gamma_{d}\boldsymbol{(x)}=(1-sin(\theta_{1}))(1+g(\boldsymbol{x}^r));\\
+\quad &g(\boldsymbol{x}^r) = \sum_{i=d}^n (x_i - 0.5)^2;\\
+\quad & \theta_j =\frac{\pi}{2} x_j^{100}, \;\;\; \text{para } j\in \{1,\dots, d-1\},
+\end{align*} 
+
+
+O problema tem uma frente ótima de Pareto com $\boldsymbol{d}=3$ objetivos essenciais. No gráfico \textit{\ref{DPF3 M = 3}}, apresenta-se um problema configurado com $d=2$.
+
+
+\begin{figure}[H]
+    \centering  
+    \resizebox{0.90\textwidth}{!}{\includegraphics{figuras/benchmarks/dpf3_M3.jpeg}}   
+    \caption{\\Benchmark \textit{\nameref{sec:DPF3}}  ($M$ = 3, $d$ = 2, $N$ = 6 e $K$ = 5).\\
+    Algoritmo \textit{MOEA/D}  (população = 150, gerações = 300 e semente = 42).}    
+    \label{DPF3 M = 3}
+\end{figure}
+
+
+
+\subsection*{DPF4}
+\addcontentsline{toc}{subsection}{DPF4}
+ \label{sec:DPF4}
+  \medskip
+  
+    O problema possui uma frente ótima de Pareto detalhada na seção \textit{\nameref{sec:DTLZ3}} de \citet{deb2005dtlz}. Ele segue a mesma forma de construção para problemas degenerados com redundância implícita, detalhada no item \ref{item:construcao_implicita}.
+
+\begin{align*}
+\quad &f_1\boldsymbol{(x)}=\phi_1(\gamma_1\boldsymbol{(x)});\\
+\vdots & \\
+\quad &f_{d-1}\boldsymbol{(x)}=\phi_{d-1}(\gamma_{d-1}\boldsymbol{(x)});\\
+\quad &f_{d}\boldsymbol{(x)}=\phi_d(\min(\gamma_{d}\boldsymbol{(x)},\eta_{\;1}));\\
+\quad &f_{d+1}\boldsymbol{(x)}= \phi_{d+1}(\min(\max(\gamma_{d}\boldsymbol{(x)},\eta_{\;1}),\eta_{\;2})) ;\\
+\vdots & \\
+\quad &f_{m-1}\boldsymbol{(x)}=\phi_{m-1}(\min(\max(\gamma_{d}\boldsymbol{(x)},\eta_{m-d-1}),\eta_{m-d}));\\
+\quad &f_{m}\boldsymbol{(x)}=\phi_{m}(\max(\gamma_{d}\boldsymbol{(x)},\eta_{m-d}));\\
+\end{align*} 
+    
+
+\begin{align*}
+\textbf{sujeito a}\quad &0\le x_i\le 1,\;\;\; \text{para } i = 1,2,\dots, n\\
+\textbf{com}\quad &\gamma_1\boldsymbol{(x)}=  (1-\cos({\theta_1})\dots\cos(\theta_{d-1}))(1+g(\boldsymbol{x}^r));\\
+\quad &\gamma_2\boldsymbol{(x)}=(1-\cos({\theta_1})\dots\cos(\theta_{d-2})\;\sin(\theta_{d-1}))(1+g(\boldsymbol{x}^r));\\
+&\vdots\\
+\quad &\gamma_{d-1}\boldsymbol{(x)}=(1-\cos({\theta_1})\;sin(\theta_{2}))(1+g(\boldsymbol{x}^r));\\
+\quad &\gamma_{d}\boldsymbol{(x)}=(1-sin(\theta_{1}))(1+g(\boldsymbol{x}^r));\\
+\quad &g(\boldsymbol{x}^r) = 100\left[ k + \sum_{i=d}^n (x_i - 0.5)^2-cos(20\pi (x_i-0.5))\right];\\
+\quad & \theta_j =\frac{\pi}{2} x_j, \;\;\; \text{para } j\in \{1,\dots, d-1\},  \\
+\end{align*} 
+
+O problema tem uma frente ótima de Pareto com $\boldsymbol{d}=3$ objetivos essenciais. No gráfico \textit{\ref{DPF4 M = 3}}, apresenta-se um problema configurado com $d=2$.
+
+
+\begin{figure}[H]
+    \centering  
+    \resizebox{0.90\textwidth}{!}{\includegraphics{figuras/benchmarks/dpf4_M3.jpeg}}   
+    \caption{\\Benchmark \textit{\nameref{sec:DPF4}}  ($M$ = 3, $d$ = 2, $N$ = 6 e $K$ = 5).\\
+    Algoritmo \textit{NSGA-III}  (população = 150, gerações = 300 e semente = 42).}    
+    \label{DPF4 M = 3}
+\end{figure}
+
+    
+    \item \textbf{Redundância parcial}
+
+
+     \medskip
+    \begin{enumerate}[leftmargin=6pt,label*=\arabic*.]
+    \item \textbf{Construção do problema}
+    \label{item:construcao_parcial}
+    \medskip
+    
+    \begin{enumerate}[leftmargin=10pt,label*=\arabic*.]
+        \item \textbf{frente ótima de Pareto}
+            \medskip
+
+        O problema possui segmentos degenerados $\boldsymbol{d-1}$ e segmentos não degenerados $\boldsymbol{m-1}$, o que o torna parcialmente degenerado. O segmento não degenerado é representado geometricamente por uma esfera.
+
+        
+            
+\begin{align*}
+\textbf{com}\quad &\beta_1\boldsymbol{(x)}=cos({\theta_1})\dots\cos(\theta_{m-2})\cos(\theta_{m-1});\\
+\quad &\beta_2\boldsymbol{(x)}=cos({\theta_1})\dots\cos(\theta_{m-2})\sin(\theta_{m-1});\\
+&\vdots\\
+\quad &\beta_{m-d+1}\boldsymbol{(x)}=\cos({\theta_1})\dots \cos({\theta_d-1}) \sin(\theta_{d});\\
+\quad &\gamma_{1}\boldsymbol{(x)}=\sqrt{\frac{1}{m-d+1}} \cos({\theta_1})\dots \cos({\theta_d-1});\\
+\quad &\gamma_{2}\boldsymbol{(x)}=\cos({\theta_1})\dots \cos({\theta_d-2})\sin(\theta_{d-1});\\
+&\vdots\\
+\quad &\gamma_{d-1}\boldsymbol{(x)}=\cos({\theta_1})\sin(\theta_2);\\
+\quad &\gamma_{d}\boldsymbol{(x)}=\sin(\theta_1);\\
+\quad & \theta_j =\frac{\pi}{2} x_j, \;\;\; \text{para } j\in \{1,\dots, m-1\},  \\
+\end{align*} 
+
+         
+
+         
+        \item \textbf{Espaço objetivo}
+      \medskip
+      
+       \begin{enumerate}[leftmargin=10pt,label*=\arabic*.]    
+    \item \textbf{Função multimodal}
+    \medskip
+    
+    Define-se uma superfície extrema, paralela à frente ótima de Pareto definida no passo anterior. A função multimodal $\boldsymbol{g(x^r)}$ aumenta o espaço de busca viável, criando uma camada superior à superfície da frente ótima de Pareto. O espaço de busca dos objetivos pode ser descrito como:
+
+
+\begin{align*}
+&\beta_1\boldsymbol{(x)}=cos({\theta_1})\dots\cos(\theta_{m-2})\cos(\theta_{m-1})(1+g(\boldsymbol{x}^r));\\
+\quad &\beta_2\boldsymbol{(x)}=cos({\theta_1})\dots\cos(\theta_{m-2})\sin(\theta_{m-1})(1+g(\boldsymbol{x}^r));\\
+&\vdots\\
+\quad &\beta_{m-d+1}\boldsymbol{(x)}=\cos({\theta_1})\dots \cos({\theta_d-1}) \sin(\theta_{d})(1+g(\boldsymbol{x}^r));\\
+\quad &\gamma_{1}\boldsymbol{(x)}=\sqrt{\frac{1}{m-d+1}} \cos({\theta_1})\dots \cos({\theta_d-1})(1+g(\boldsymbol{x}^r));\\
+\quad &\gamma_{2}\boldsymbol{(x)}=\cos({\theta_1})\dots \cos({\theta_d-2})\sin(\theta_{d-1})(1+g(\boldsymbol{x}^r));\\
+&\vdots\\
+\quad &\gamma_{d-1}\boldsymbol{(x)}=\cos({\theta_1})\sin(\theta_2)(1+g(\boldsymbol{x}^r));\\
+\quad &\gamma_{d}\boldsymbol{(x)}=\sin(\theta_1)(1+g(\boldsymbol{x}^r));\\
+\quad &g(\boldsymbol{x}^r) = (x_m-x_1)^2 + \sum_{i=m+1}^n (x_i - 0.5)^2;\\
+\quad & \theta_j =\frac{\pi}{2} x_j, \;\;\; \text{para } j\in \{1,\dots, m-1\},  \\
+\end{align*} 
+
+
+\item \textbf{Redundância}
+\medskip
+
+     A redundância dos objetivos pode diferir entre regiões do espaço objetivo, podendo ser conflitante em um segmento e não conflitante em outro. A figura a seguir mostra a região $d-1$, que representa um segmento Pareto-ótimo degenerado, e a região $m-1$, que representa um segmento Pareto-ótimo não degenerado. A condição da variável de decisão $x_1<\frac{1}{3}$ reflete diretamente na dimensão da frente ótima de Pareto. Para um problema com $m=4,\;\;d=3$:
+    \medskip
+
+   
+$\text{Para}\;\; x_1<\frac{1}{3}\\\\(f_1(x),f_2(x),f_3(x),f_4(x)) = (\beta_1(x),\beta_{m-d+1}(x),\gamma_{d-1}(x),\gamma_d(x))$
+\medskip
+
+Os objetivos $(\beta_1(x),\;\beta_{m-d+1})$ do segmento $d-1$ são conflitantes entre si, portanto esta região não é degenerada.
+\medskip
+\medskip
+
+$\text{Para}\;\; x_1>\frac{1}{3}\\\\(f_1(x),f_2(x),f_3(x),f_4(x)) = (\gamma_1(x),\gamma_1(x),\gamma_{d-1}(x),\gamma_d(x))$
+\medskip
+
+Os objetivos $(\gamma_1(x),\gamma_1(x))$ do segmento $d-1$ não são conflitantes entre si, portanto esta região é degenerada.
+\medskip
+\medskip
+
+  \end{enumerate} 
+
+        \item \textbf{Espaço de decisão}
+        \medskip
+
+Formado por $\boldsymbol{n = d + k -1}$ variáveis de decisão, em que $\boldsymbol{|X^r}|$ é denotado pelas $k$ últimas variáveis de decisão, isto é, $\boldsymbol{(x_m,\dots,x_n)}$.
+\[
+x_1,\dots,x_{d-1},x_{d}\dots,x_{m-1}\;, \;\underbrace{x_m, \dots, x_n}_{\boldsymbol{x^r}}
+\]
+\medskip
+
+\textbf{Convergência}
+\medskip
+
+A frente ótima de Pareto é obtida quando $g(x^r) = 0$, condição satisfeita para as variáveis de decisão $x^r=(x_d,\dots,x_n)$ e para os objetivos $f_1(X) + f_2(X) + \dots + f_d(X) = \frac{1}{2} \Rightarrow \sum_{d=1}^{n} f_d = \frac{1}{2}$. 
+\medskip
+
+\begin{align*}
+\quad &g(\boldsymbol{x}^r) = (x_m-x_1)^2 +\sum_{i=m+1}^n (x_i - 0.5)^2;\\
+\end{align*} 
+
+\textbf{Objetivos essenciais}
+\medskip
+
+Os objetivos $\boldsymbol{(f_1(x),\;f_2(x),\;f_3(x))}$, plotados no gráfico \textit{\ref{DPF5_M4_v1}}, e os objetivos $\boldsymbol{(f_2(x),\;f_3(x),\;f_4(x))}$, plotados no gráfico \textit{\ref{DPF5_M4_v2}}, referem-se ao problema \textbf{DPF5} com redundância parcial.
+
+
+    \begin{figure}[H]
+    \centering  
+    \resizebox{0.75\textwidth}{!}{\includegraphics{figuras/benchmarks/dpf5_M4_v1.jpeg}}   
+    \caption{\\Benchmark \textit{\nameref{sec:DPF5}}  ($M$ = 4, $d$ = 3, $N$ = 7 e $K$ = 5).\\
+    Algoritmo \textit{SPEA-II}  (população = 150, gerações = 500 e semente = 42).}    
+    \label{DPF5_M4_v1}
+\end{figure}
+
+    \begin{figure}[H]
+    \centering  
+    \resizebox{0.75\textwidth}{!}{\includegraphics{figuras/benchmarks/dpf5_M4_v2.jpeg}}   
+    \caption{\\Benchmark \textit{\nameref{sec:DPF5}}  ($M$ = 4, $d$ = 3, $N$ = 7 e $K$ = 5).\\
+    Algoritmo \textit{SPEA-II}  (população = 150, gerações = 500 e semente = 42).}    
+    \label{DPF5_M4_v2}
+\end{figure}
+
+
+
+
+
+      
+    \end{enumerate}
+  \end{enumerate}
+    
+
+    
+\medskip
+
+
+
+\subsection*{DPF5}
+\addcontentsline{toc}{subsection}{DPF5}
+ \label{sec:DPF5}
+\medskip
+
+    O problema possui uma frente ótima de Pareto detalhada nas seções \textit{\nameref{sec:DTLZ3}}, \textit{\nameref{sec:DTLZ4}}, \textit{\nameref{sec:DTLZ5}} e \textit{\nameref{sec:DTLZ6}} de \citet{deb2005dtlz}. Ele segue a mesma forma de construção para problemas degenerados com redundância implícita, detalhada no item \ref{item:construcao_implicita}.
+
+
+\begin{align*}
+\quad &f_1(\boldsymbol{x})=\Bigg\{
+\begin{array}{l}
+\beta_1\boldsymbol{(x)}, \quad \quad x_1 < \frac{1}{3},\\
+\gamma_1\boldsymbol{(x)},\quad  \text{caso contrário};
+\end{array}\\
+\vdots & \\
+\quad &f_{m-d+1}\boldsymbol{(x)}=\Bigg\{
+\begin{array}{l}
+\beta_{m-d+1}\boldsymbol{(x)}, \quad \quad x_1 < \frac{1}{3},\\
+\gamma_1\boldsymbol{(x)},\quad \quad \quad \text{caso contrário};
+\end{array}\\
+\quad &f_{m-d+2}\boldsymbol{(x)}=\gamma_2\boldsymbol{(x)};\\
+\vdots & \\
+\quad &f_m\boldsymbol{(x)}=\gamma_d\boldsymbol{(x)};\\
+\end{align*} 
+
+
+
+\begin{align*}
+\textbf{sujeito a}\quad &0\le x_i\le 1,\;\;\; \text{para } i = 1,2,\dots, n\\
+\textbf{com}\quad &\beta_1\boldsymbol{(x)}=cos({\theta_1})\dots\cos(\theta_{m-2})\cos(\theta_{m-1})(1+g(\boldsymbol{x}^r));\\
+\quad &\beta_2\boldsymbol{(x)}=cos({\theta_1})\dots\cos(\theta_{m-2})\sin(\theta_{m-1})(1+g(\boldsymbol{x}^r));\\
+&\vdots\\
+\quad &\beta_{m-d+1}\boldsymbol{(x)}=\cos({\theta_1})\dots \cos({\theta_d-1}) \sin(\theta_{d})(1+g(\boldsymbol{x}^r));\\
+\quad &\gamma_{1}\boldsymbol{(x)}=\sqrt{\frac{1}{m-d+1}} \cos({\theta_1})\dots \cos({\theta_d-1})(1+g(\boldsymbol{x}^r));\\
+\quad &\gamma_{2}\boldsymbol{(x)}=\cos({\theta_1})\dots \cos({\theta_d-2})\sin(\theta_{d-1})(1+g(\boldsymbol{x}^r));\\
+&\vdots\\
+\quad &\gamma_{d-1}\boldsymbol{(x)}=\cos({\theta_1})\sin(\theta_2)(1+g(\boldsymbol{x}^r));\\
+\quad &\gamma_{d}\boldsymbol{(x)}=\sin(\theta_1)(1+g(\boldsymbol{x}^r));\\
+\quad &g(\boldsymbol{x}^r) = (x_m-x_1)^2 + \sum_{i=m+1}^n (x_i - 0.5)^2;\\
+\quad & \theta_j =\frac{\pi}{2} x_j, \;\;\; \text{para } j\in \{1,\dots, m-1\},  \\
+\end{align*} 
+
+    \begin{figure}[H]
+    \centering  
+    \resizebox{0.90\textwidth}{!}{\includegraphics{figuras/benchmarks/dpf5_M3.jpeg}}   
+    \caption{\\Benchmark \textit{\nameref{sec:DPF5}}  ($M$ = 3, $d$ = 2, $N$ = 6 e $K$ = 5).\\
+    Algoritmo \textit{SPEA-II}  (população = 150, gerações = 300 e semente = 42).}    
+    \label{DPF5 M = 3 }
+\end{figure}
+    
+    
+\end{enumerate}

@@ -17,10 +17,10 @@ Fontes LaTeX da dissertação de Fernando Ferreira da Silva, adaptados ao padrã
 Em Debian/Ubuntu, instale de uma vez as dependências usadas pela dissertação:
 
 ```sh
-sudo apt install latexmk texlive-latex-recommended texlive-latex-extra texlive-publishers texlive-lang-portuguese texlive-fonts-recommended texlive-pictures
+sudo apt install latexmk texlive-latex-recommended texlive-latex-extra texlive-lang-portuguese texlive-fonts-recommended texlive-pictures
 ```
 
-O pacote `texlive-publishers` fornece `abntex2cite.sty`; `texlive-lang-portuguese` fornece o suporte ao idioma português brasileiro. O projeto utiliza português e inglês, sem exigir módulos de francês ou espanhol. O alvo `make check` detecta previamente arquivos LaTeX ausentes e informa como instalar o conjunto de dependências, antes de iniciar a compilação.
+Os arquivos `abntex2cite.sty`, `abntex2abrev.sty` e `abntex2-options.bib` são distribuídos junto ao `main.tex`, portanto **não exigem** a instalação de `texlive-publishers`. O pacote `texlive-lang-portuguese` fornece o suporte ao idioma português brasileiro. O projeto utiliza português e inglês, sem exigir módulos de francês ou espanhol. O alvo `make check` detecta previamente arquivos LaTeX ausentes e informa como instalar o conjunto de dependências, antes de iniciar a compilação.
 
 ```sh
 cd msc-thesis
@@ -30,6 +30,10 @@ make clean    # remove auxiliares do LaTeX, não as figuras nem os fontes
 ```
 
 O PDF de leitura `main.pdf` é um **artefato gerado** e não é versionado. Imagens PDF presentes em subpastas são **fontes gráficas** e permanecem versionadas. Não mova arquivos `USPSC-*` sem rever dependências da classe, que usa caminhos institucionais.
+
+## Arquivos abnTeX2 incorporados
+
+Este projeto incorpora, sem alterações funcionais, os arquivos `abntex2cite.sty`, `abntex2abrev.sty` e `abntex2-options.bib` da versão **1.9.7 (2018-11-24)** do abnTeX2. Os dois fontes `.sty` receberam apenas a substituição dos marcadores de versão/data usados no repositório upstream pelos valores da distribuição oficial. Fonte: https://github.com/abntex/abntex2 (os arquivos de distribuição também estão em https://ctan.org/pkg/abntex2). Copyright do grupo abnTeX2; licença **LaTeX Project Public License 1.3 ou posterior**, conforme os cabeçalhos dos arquivos e a distribuição oficial. As implementações permanecem com seus avisos originais. A inclusão da bibliografia de opções pelo pacote exige que `abntex2-options.bib` esteja no caminho de busca do BibTeX: aqui o arquivo fica na mesma pasta de `main.tex`.
 
 ## Capítulos integrados
 

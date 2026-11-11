@@ -14,13 +14,18 @@ Fontes LaTeX da dissertação de Fernando Ferreira da Silva, adaptados ao padrã
 
 ## Compilação
 
-Requer distribuição TeX com classe `memoir`, pacotes ABNT/abnTeX2, BibTeX e `latexmk`.
+Em Debian/Ubuntu, instale de uma vez as dependências usadas pela dissertação:
 
-Em Debian/Ubuntu, o idioma português brasileiro usado pela classe USPSC exige `texlive-lang-portuguese`. Se `kpsewhich brazil.ldf` não encontrar o arquivo, instale-o com `sudo apt install texlive-lang-portuguese`. O texto principal usa apenas português brasileiro e inglês; não são necessários os módulos `texlive-lang-french` e `texlive-lang-spanish`.
+```sh
+sudo apt install latexmk texlive-latex-recommended texlive-latex-extra texlive-publishers texlive-lang-portuguese texlive-fonts-recommended texlive-pictures
+```
+
+O pacote `texlive-publishers` fornece `abntex2cite.sty`; `texlive-lang-portuguese` fornece o suporte ao idioma português brasileiro. O projeto utiliza português e inglês, sem exigir módulos de francês ou espanhol. O alvo `make check` detecta previamente arquivos LaTeX ausentes e informa como instalar o conjunto de dependências, antes de iniciar a compilação.
 
 ```sh
 cd msc-thesis
-make          # equivalente a latexmk -pdf main.tex
+make check    # verifica ferramentas e pacotes LaTeX antes da compilação
+make          # compilação do PDF main.pdf
 make clean    # remove auxiliares do LaTeX, não as figuras nem os fontes
 ```
 

@@ -16,6 +16,8 @@ Fontes LaTeX da dissertação de Fernando Ferreira da Silva, adaptados ao padrã
 
 Requer distribuição TeX com classe `memoir`, pacotes ABNT/abnTeX2, BibTeX e `latexmk`.
 
+Em Debian/Ubuntu, o idioma português brasileiro usado pela classe USPSC exige `texlive-lang-portuguese`. Se `kpsewhich brazil.ldf` não encontrar o arquivo, instale-o com `sudo apt install texlive-lang-portuguese`. O texto principal usa apenas português brasileiro e inglês; não são necessários os módulos `texlive-lang-french` e `texlive-lang-spanish`.
+
 ```sh
 cd msc-thesis
 make          # equivalente a latexmk -pdf main.tex

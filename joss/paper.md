@@ -1,5 +1,5 @@
 ---
-title: "MoeaBench: An Extensible Analytical Framework for Multi-objective Evolutionary Optimization"
+title: "MoeaBench: A Framework for Reproducible Experimental Analysis of Multi-Objective Evolutionary Algorithms"
 tags:
   - Python
   - multi-objective optimization

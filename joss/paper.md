@@ -71,7 +71,7 @@ The public repository provides executable examples, benchmark implementations, a
 
 # AI usage disclosure
 
-AI assistance tools (OpenAI Codex/GPT-5-Codex, Google Antigravity/Gemini 3, and ChatGPT/GPT-6) were used under the authors' supervision for repository maintenance, code refactoring, defect detection, code auditing, test automation, documentation refinement, and manuscript preparation. The human authors remain fully responsible for the intellectual work, scientific and architectural decisions, and overall software development.
+AI assistance tools (OpenAI Codex/GPT-5-Codex, Google Antigravity/Gemini 3, and ChatGPT/GPT-6) were used under the authors' supervision for repository maintenance, code refactoring, defect detection, code auditing, test automation, documentation refinement, and manuscript preparation. The human authors remain fully responsible for the intellectual work, scientific and architectural decisions, and overall software development. AI-assisted outputs were reviewed and edited by the authors, with code inspected and tested and manuscript content checked against project documentation and scientific references.
 
 # Acknowledgements
 

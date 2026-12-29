@@ -1,0 +1,34 @@
+\subsubsection{Diagnóstico multidimensional em DTLZ1 (Exemplo 13)}
+\label{subsubsec:mbfair:ex13}
+
+O Exemplo~13 utiliza NSGA-II em DTLZ1 com três objetivos, população de 100 indivíduos, 280 gerações e semente de execução igual a 1. A auditoria clínica e a representação topológica são produzidas a partir da mesma execução, permitindo relacionar os escores agregados à distribuição de soluções apresentada na figura. A Listagem~\ref{lst:mbfair:ex13} reproduz a configuração e as chamadas analíticas utilizadas.
+
+\begin{lstlisting}[style=MBFairPython,caption={Cálculo dos Q-scores e geração da representação topológica no Exemplo 13.},label={lst:mbfair:ex13}]
+exp = mb.experiment()
+exp.mop = mb.mops.DTLZ1(M=3)
+exp.moea = mb.moeas.NSGA2(population=100, generations=280)
+exp.run(seed=1)
+gt = exp.optimal_front()
+mb.clinic.audit(exp, ground_truth=gt).quality.report(full=True)
+mb.view.topology(exp, gt=gt, markers=True)
+\end{lstlisting}
+
+\begin{table}[htbp]\centering
+  \caption{Q-scores e classificações clínicas produzidos no Exemplo 13.}
+  \label{tab:mbfair:ex13}
+  \begin{tabular}{@{}lrl@{}}\toprule
+  Dimensão & Q-score & Classificação \\\midrule
+  Closeness & $0{,}883$ & High Precision\\
+  Coverage & $0{,}000$ & Collapsed\\
+  Gap & $0{,}000$ & Fragmented\\
+  Regularity & $0{,}000$ & Unstructured\\
+  Balance & $0{,}000$ & Skewed\\
+  Headway & $0{,}999$ & Near-Ideal Progress\\
+  \bottomrule\end{tabular}
+\end{table}
+
+\MBFfiguraAmpla{example_13_01_topology}{Distribuição da aproximação obtida pelo NSGA-II em DTLZ1, referência do problema e marcadores clínicos associados às soluções (Exemplo 13).}{ex13}
+
+O relatório apresenta $Q_{\mathrm{closeness}}=0{,}883$, associado à classificação \emph{High Precision}, e $Q_{\mathrm{headway}}=0{,}999$, classificado como \emph{Near-Ideal Progress}. Em contraste, os indicadores de cobertura, lacunas, regularidade e equilíbrio recebem valor nulo, com as classificações \emph{Collapsed}, \emph{Fragmented}, \emph{Unstructured} e \emph{Skewed}, respectivamente.
+
+Esse resultado caracteriza uma aproximação com avaliação favorável de proximidade à referência e expressiva redução longitudinal do erro, acompanhadas de avaliações desfavoráveis relativas à extensão representada e à organização espacial das soluções. A Figura~\ref{fig:mbfair:ex13} fornece o contexto geométrico para essa leitura. Os marcadores da visualização acrescentam informação pontual sobre as soluções, enquanto a Tabela~\ref{tab:mbfair:ex13} reúne os indicadores agregados da auditoria.

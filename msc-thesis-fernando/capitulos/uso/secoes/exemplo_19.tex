@@ -1,0 +1,24 @@
+\section{Hypervolume convencional e hypervolume ordinal}\label{sec:mbex19}
+
+Uma diferença de desempenho decorre das \emph{distâncias numéricas} entre os valores dos objetivos ou permanece quando consideramos sobretudo sua \emph{ordenação}? Para investigar essa questão, comparamos NSGA-II e NSGA-III em três execuções cada, no DTLZ2 com três objetivos. Calculamos dois indicadores sob uma mesma referência: HV convencional e \emph{ordinal hypervolume} (OHV).
+
+A intuição do OHV é substituir a régua contínua dos objetivos por \textbf{níveis ordenados}. Imagine valores de um objetivo organizados do melhor para o pior: entre dois níveis consecutivos da referência, o OHV atribui sempre um passo de uma unidade, independentemente de sua distância numérica original. Repetindo isso em todos os objetivos, formamos uma grade de posições ordinais e medimos o volume de células dominadas pelas soluções. O HV convencional, por sua vez, conserva as distâncias reais entre os valores dos objetivos.
+
+\begin{lstlisting}[style=MoeaBenchPython,caption={Avaliação simultânea em escalas métrica e ordinal.},label={lst:mbex19}]
+reference = [exp1, exp2]
+hv1 = mb.metrics.hv(exp1, ref=reference, mode='exact')
+hv2 = mb.metrics.hv(exp2, ref=reference, mode='exact')
+oh1 = mb.metrics.ohv(exp1, ref=reference, mode='exact')
+oh2 = mb.metrics.ohv(exp2, ref=reference, mode='exact')
+print(hv1.last, hv2.last, oh1.last, oh2.last)
+\end{lstlisting}
+
+\MBfigura{example_19_01_history}{Trajetórias do hypervolume convencional nas três execuções de cada algoritmo.}{ex19-hv}
+
+Consultando \MBapi{hv1.last} e \MBapi{hv2.last}, obtemos HV médio final de \textbf{0,873786} para NSGA-II e \textbf{0,901957} para NSGA-III. Isso indica que o segundo cobre uma região dominada maior na escala métrica comum utilizada no experimento.
+
+\MBfigura{example_19_02_history}{Trajetórias do hypervolume ordinal na mesma referência.}{ex19-ohv}
+
+Ao consultar \MBapi{oh1.last} e \MBapi{oh2.last}, o OHV final é de \textbf{14.254.117} e \textbf{15.603.097} unidades ordinais, respectivamente. Esses números contam volume na grade de níveis da referência, e não unidades de distância originais. A vantagem do NSGA-III aparece também nessa segunda leitura: sua frente domina uma região maior mesmo quando cada intervalo entre níveis sucessivos recebe o mesmo peso ordinal.
+
+As duas medidas permitem interpretar \emph{por que} diferenças entre frentes aparecem: o HV é sensível à extensão numérica dos objetivos; o OHV enfatiza a posição relativa e a cobertura dos níveis da referência. Neste experimento, ambas favorecem o NSGA-III, oferecendo duas perspectivas coerentes sobre a mesma comparação.

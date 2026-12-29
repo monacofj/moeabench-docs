@@ -1,0 +1,22 @@
+\section{Estabilidade dos resultados em execuções independentes}\label{sec:mbex04}
+
+Se repetirmos um algoritmo estocástico, ele apresentará sempre o mesmo desempenho? Para investigar a sensibilidade às escolhas aleatórias, executamos cinco vezes a mesma configuração de NSGA-III. Em vez de acompanhar uma única curva de HV, passamos a examinar sua média e sua dispersão entre repetições.
+
+\begin{lstlisting}[style=MoeaBenchPython,caption={Avaliação de variabilidade em cinco execuções.},label={lst:mbex04}]
+exp1.run(repeat=5)
+hv = mb.metrics.hv(exp1)
+ratio = mb.metrics.front_ratio(exp1)
+print(hv.last, hv.std(), ratio.last)
+mb.view.history(hv)
+mb.view.topology(*exp1.all_fronts())
+\end{lstlisting}
+
+\MBfigura{example_04_01_history}{Hypervolume médio e dispersão ao longo de cinco execuções.}{ex04-hv}
+
+A consulta \MBapi{hv.last} fornece HV médio final de \textbf{0,786496}, enquanto \MBapi{hv.std()} informa desvio-padrão de \textbf{0,003830}. Intuitivamente, o desvio-padrão indica o quanto os resultados das cinco buscas se espalham em torno da média: valores pequenos correspondem a execuções com desempenhos finais semelhantes. A faixa em torno da curva ajuda a reconhecer essa estabilidade ao longo do processo, e não apenas na última geração.
+
+Também interessa saber quantas soluções permanecem na frente. A medida \MBapi{front_ratio}, consultada por \MBapi{ratio.last}, vale \textbf{1,0000} no final: em cada execução, toda a população final é não dominada no seu próprio contexto. Quando reunimos as cinco populações, temos \textbf{250 soluções}, das quais \textbf{185} são globalmente não dominadas, segundo \MBapi{len(exp1.pop())} e \MBapi{len(exp1.non_dominated())}. Ao reunir resultados, soluções boas em uma execução podem ser dominadas por soluções obtidas em outra.
+
+\MBfigura{example_04_05_topology}{Frentes finais das cinco execuções, apresentadas separadamente.}{ex04-fronts}
+
+A figura das frentes individuais torna visível a pergunta complementar: \emph{em quais partes da superfície} as execuções diferem? Assim, o HV caracteriza a estabilidade do desempenho agregado, enquanto a topologia revela a variabilidade espacial das soluções.

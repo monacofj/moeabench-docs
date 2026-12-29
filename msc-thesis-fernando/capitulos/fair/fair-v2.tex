@@ -1,0 +1,186 @@
+% fair-v2.tex — versao editorial revista para inclusao na monografia.
+% Carregar \input{capitulos/fair/preambulo} no preambulo e \input{capitulos/fair/conteudo} no corpo.
+% Caminhos relativos a raiz do projeto LaTeX.
+%\section{Avaliação multidimensional de aproximações de Pareto}
+\label{sec:mbfair:fundamentos}
+
+A avaliação de algoritmos evolutivos multiobjetivo envolve propriedades distintas da aproximação obtida. A distância das soluções à fronteira de Pareto caracteriza a convergência, enquanto a extensão das regiões representadas e a distribuição espacial dos pontos caracterizam aspectos da diversidade. Essas propriedades têm implicações diretas para a análise dos compromissos entre objetivos, particularmente quando o conjunto de soluções é utilizado em processos de decisão. Indicadores consolidados, como hipervolume, distância geracional (GD) e distância geracional invertida (IGD), oferecem perspectivas complementares para essa avaliação \citep{deb2001multiobjective,zitzler2003performance}.
+
+Esta pesquisa introduz um conjunto de métricas de desempenho estruturais chamadas FAIR (\emph{Finite Approximation-Induced Resolution}) para caracterizar seis aspectos da qualidade de aproximações finitas: proximidade, cobertura, lacunas de cobertura, regularidade, equilíbrio regional e progresso da busca. O procedimento é organizado em duas camadas. A primeira produz \emph{medidas físicas}, definidas por estatísticas geométricas ou distribucionais; a segunda converte essas medidas em \emph{Q-scores}, mediante referências empíricas de desempenho associadas ao problema e à cardinalidade da frente. Essa organização permite apresentar conjuntamente as propriedades mensuradas e sua avaliação relativa às condições de calibração. O MoeaBench incorpora já conjunto de métricas FAIR.
+
+\subsection{Referência discreta e resolução da aproximação}
+\label{subsec:mbfair:referencia}
+
+Considere uma aproximação $P=\{p_1,\ldots,p_K\}$ e um conjunto de referência $R=\{r_1,\ldots,r_N\}$, ambos definidos no espaço de $M$ objetivos, $\mathbb{R}^{M}$. O conjunto $R$, denominado \emph{Ground Truth} (GT), corresponde a uma amostragem da fronteira ótima, obtida analiticamente ou por procedimentos de estimação. A distância euclidiana de um ponto $x$ a um conjunto $S$ é definida por
+\begin{equation}
+    d(x,S)=\min_{s\in S}\|x-s\|_2.
+    \label{eq:mbfair:distancia}
+\end{equation}
+
+As distâncias direcionais $P\to R$ e $R\to P$ possuem interpretações distintas. A primeira caracteriza o afastamento das soluções produzidas em relação à referência; a segunda caracteriza a representação das regiões amostradas pela referência. Essa assimetria fundamenta a separação entre as métricas de proximidade e cobertura.
+
+A cardinalidade $K$ determina a resolução espacial alcançável por uma aproximação finita. Para estabelecer uma escala relativa à quantidade de soluções avaliadas, constrói-se um subconjunto $U_K\subseteq R$ por \emph{Farthest Point Sampling} (FPS), procedimento que seleciona sucessivamente pontos distantes daqueles já escolhidos. A escala de resolução $s_K$ é dada pela mediana das distâncias ao vizinho mais próximo em $U_K$:
+\begin{equation}
+    s_K=\operatorname{mediana}_{u\in U_K}
+        \left(\min_{v\in U_K,\;v\neq u}\|u-v\|_2\right).
+    \label{eq:mbfair:resolucao}
+\end{equation}
+
+A normalização por $s_K$ expressa o afastamento de uma solução em unidades de espaçamento características de um conjunto de $K$ pontos distribuídos sobre a referência. Na implementação do protocolo, a cardinalidade da frente examinada pode diferir do tamanho populacional configurado no algoritmo. Para selecionar distribuições de calibração, o MoeaBench emprega os tamanhos disponíveis nos baselines: valores de dez a 49 são mantidos, enquanto cardinalidades a partir de cinquenta são associadas à grade padrão de 50, 100, 150 e 200, conforme a política de seleção adotada. Perfis específicos de calibração podem estabelecer outros tamanhos. Essa escolha integra o contexto de comparação dos Q-scores.
+
+\subsection{Definição das métricas físicas FAIR}
+\label{subsec:mbfair:metricas}
+
+As seis métricas físicas expressam magnitudes de erro ou discrepância, com orientação comum de minimização. Suas unidades dependem da grandeza observada: distâncias no espaço de objetivos, distâncias normalizadas pela resolução, razões adimensionais ou distâncias entre distribuições. A Tabela~\ref{tab:mbfair:mapa}, apresentada ao final desta subseção, sintetiza suas propriedades.
+
+\subsubsection{Proximidade à referência (\emph{closeness})}
+
+A \emph{closeness} caracteriza a precisão geométrica da aproximação pela mediana das distâncias direcionais $P\to R$. O emprego da mediana confere robustez à estatística diante de uma pequena parcela de soluções afastadas da referência. A definição inclui a escala $s_K$ e um termo de correção associado à resolução discreta do conjunto de referência:
+\begin{equation}
+    \operatorname{CLOSENESS}(P,R)=
+    \max\!\left\{0,\;\operatorname{mediana}_{p\in P}
+       \frac{d(p,R)}{s_K}-\varepsilon_{\mathrm{ideal}}\right\}.
+    \label{eq:mbfair:closeness}
+\end{equation}
+
+O parâmetro $\varepsilon_{\mathrm{ideal}}$ representa o resíduo de discretização previsto no protocolo de calibração; quando esse resíduo é nulo, a estatística corresponde à mediana das distâncias normalizadas. Valores menores indicam maior aderência geométrica dos pontos produzidos à referência.
+
+\subsubsection{Cobertura da referência (\emph{coverage})}
+
+A \emph{coverage} utiliza a direção complementar, $R\to P$, para quantificar a distância média dos pontos de referência ao conjunto produzido:
+\begin{equation}
+    \operatorname{COVERAGE}(P,R)=
+    \frac{1}{|R|}\sum_{r\in R}d(r,P).
+    \label{eq:mbfair:coverage}
+\end{equation}
+
+A estatística reflete a representação global das regiões da fronteira amostradas em $R$. Sua interpretação depende da distribuição espacial da própria referência, pois regiões com maior densidade de pontos participam mais intensamente da média.
+
+\subsubsection{Distâncias elevadas de cobertura (\emph{gap})}
+
+A métrica \emph{gap} examina a cauda das mesmas distâncias $R\to P$, utilizando seu percentil 95:
+\begin{equation}
+    \operatorname{GAP}(P,R)=
+    \operatorname{percentil}_{95}\{d(r,P):r\in R\}.
+    \label{eq:mbfair:gap}
+\end{equation}
+
+O percentil resume a magnitude das distâncias observadas nas regiões menos bem representadas. Sua utilização acrescenta à média de cobertura uma medida robusta de afastamento elevado, particularmente útil quando a aproximação apresenta extensão global satisfatória e concentra deficiências em partes específicas da referência.
+
+\subsubsection{Regularidade dos espaçamentos (\emph{regularity})}
+
+A \emph{regularity} avalia a organização local do conjunto de soluções por meio de sua distribuição de distâncias ao vizinho mais próximo. Denotando por $NN(S)$ essa distribuição para um conjunto $S$, define-se
+\begin{equation}
+    \operatorname{REGULARITY}(P,R)=
+    W_1\!\big(NN(P),NN(U_K)\big),
+    \label{eq:mbfair:regularity}
+\end{equation}
+
+em que $W_1$ representa a distância de Wasserstein unidimensional. A comparação quantifica a diferença entre o padrão de espaçamentos observado na aproximação e aquele obtido pelo subconjunto de referência selecionado por FPS. A medida é sensível à presença de soluções muito próximas entre si e à heterogeneidade dos espaçamentos locais.
+
+\subsubsection{Equilíbrio de ocupação regional (\emph{balance})}
+
+A \emph{balance} caracteriza a distribuição relativa de soluções entre regiões do espaço objetivo. Essas regiões são definidas a partir de centróides obtidos sobre a referência; cada ponto é associado ao centróide mais próximo. Com $H_P$ e $H_{U_K}$ representando, respectivamente, os histogramas normalizados de ocupação da população e do subconjunto de referência, tem-se
+\begin{equation}
+    \operatorname{BALANCE}(P,R)=
+    \sqrt{D_{\mathrm{JS}}\!\big(H_P\,\|\,H_{U_K}\big)}.
+    \label{eq:mbfair:balance}
+\end{equation}
+
+A expressão utiliza a raiz quadrada da divergência de Jensen--Shannon, correspondente à distância entre as distribuições de ocupação. A \emph{regularity} caracteriza os espaçamentos entre soluções vizinhas; a \emph{balance} caracteriza as proporções de soluções atribuídas às diferentes regiões da referência. As duas estatísticas descrevem escalas complementares da organização espacial.
+
+\subsubsection{Progresso longitudinal da busca (\emph{headway})}
+
+A \emph{headway} relaciona o erro de convergência da aproximação final àquele observado na população inicial. Seja $GD_{95}(P\to R)$ o percentil 95 das distâncias direcionais de $P$ a $R$. A definição longitudinal é
+\begin{equation}
+    \operatorname{HEADWAY}=
+    \frac{GD_{95}(P_{\mathrm{final}}\to R)}
+         {GD_{95}(P_{\mathrm{inicial}}\to R)}.
+    \label{eq:mbfair:headway}
+\end{equation}
+
+A razão é adimensional. O valor zero corresponde à eliminação do erro final medido, o valor unitário à manutenção da magnitude inicial e valores superiores a um ao aumento do afastamento. Uma \emph{headway} de $0{,}16$, por exemplo, corresponde à permanência de aproximadamente 16\% do erro inicial segundo esse percentil, ou a uma redução de cerca de 84\% ao longo da execução. A comparação longitudinal complementa a proximidade final ao documentar o progresso observado durante a otimização.
+
+\begin{table}[htbp]\centering\small
+  \caption{Dimensões do FAIR e respectivas estatísticas físicas.}
+  \label{tab:mbfair:mapa}
+  \begin{tabular}{@{}p{0.21\linewidth}p{0.35\linewidth}p{0.36\linewidth}@{}}\toprule
+  Dimensão & Propriedade avaliada & Estatística adotada \\\midrule
+  Closeness & Precisão geométrica & Mediana das distâncias $P\to R$ em unidades de $s_K$ \\
+  Coverage & Extensão representada & Média das distâncias $R\to P$ \\
+  Gap & Deficiência de cobertura na cauda & Percentil 95 das distâncias $R\to P$ \\
+  Regularity & Distribuição dos espaçamentos locais & Distância $W_1$ entre distribuições de vizinhos mais próximos \\
+  Balance & Proporções de ocupação regional & Distância de Jensen--Shannon entre histogramas \\
+  Headway & Redução longitudinal do erro & Razão entre erros final e inicial no percentil 95 \\
+  \bottomrule\end{tabular}
+\end{table}
+
+\subsection{Calibração dos indicadores de qualidade}
+\label{subsec:mbfair:qscores}
+
+A interpretação comparativa das métricas físicas depende da geometria do problema, da cardinalidade da aproximação e da construção da referência. A camada clínica do MoeaBench associa a cada dimensão um escore de qualidade, denominado \emph{Q-score}, no intervalo $[0,1]$. Valores próximos de um correspondem ao extremo favorável da calibração; valores próximos de zero situam-se junto à condição de referência adotada para resultados desfavoráveis. A biblioteca disponibiliza os indicadores \MBFapi{Q_CLOSENESS}, \MBFapi{Q_COVERAGE}, \MBFapi{Q_GAP}, \MBFapi{Q_REGULARITY}, \MBFapi{Q_BALANCE} e \MBFapi{Q_HEADWAY}.
+
+A calibração utiliza amostras de referência com propriedades conhecidas. O padrão favorável é obtido por aproximações de tamanho $K$ distribuídas sobre o GT, construídas mediante FPS (\emph{Uniform-at-K}). O padrão desfavorável deriva de modelos de amostragem aleatória ou perturbação geométrica, definidos de acordo com a métrica. Para \emph{coverage}, \emph{gap}, \emph{regularity} e \emph{balance}, os perfis armazenam a mediana das amostras favoráveis (\MBFapi{uni50}), a mediana das amostras aleatórias (\MBFapi{rand50}) e a distribuição empírica destas últimas (\MBFapi{rand_ecdf}).
+
+A transformação clínica dessas quatro métricas emprega a função de distribuição acumulada empírica $F_{\mathrm{rand}}$. Denotando por $x$ a medida física observada e pelos índices $\mathrm{ideal}$ e $\mathrm{rand}$ os valores de referência, a transformação é dada por
+\begin{equation}
+    Q(x)=1-\operatorname{clip}_{[0,1]}\!\left(
+      \frac{F_{\mathrm{rand}}(x)-F_{\mathrm{rand}}(x_{\mathrm{ideal}})}
+           {F_{\mathrm{rand}}(x_{\mathrm{rand}})-F_{\mathrm{rand}}(x_{\mathrm{ideal}})}
+    \right).
+    \label{eq:mbfair:qecdf}
+\end{equation}
+
+Essa expressão relaciona a medida observada à distribuição dos resultados de calibração, preservando a orientação de que menores erros físicos correspondem a maiores escores clínicos. A \emph{closeness} utiliza uma comparação distribucional por distância de Wasserstein, tendo como referência uma perturbação positiva do GT baseada em ruído \emph{Half-Normal}. A \emph{headway} emprega uma transformação log-linear do erro longitudinal remanescente. Desse modo, as seis dimensões compartilham a escala de apresentação, embora utilizem modelos de calibração específicos.
+
+\subsection{Representação gráfica do perfil clínico}
+\label{subsec:mbfair:radar}
+
+O gráfico radar apresenta simultaneamente os seis Q-scores, distribuídos por eixos radiais com amplitude de zero a um. O polígono formado pelos valores sintetiza o perfil de qualidade da aproximação em termos de convergência, alcance e organização espacial. A inspeção dos eixos permite identificar concentrações de desempenho favorável e dimensões cuja avaliação clínica se encontra em níveis inferiores.
+
+A interpretação decorre da combinação das magnitudes em cada eixo. Escores elevados de \emph{closeness} associados a valores reduzidos de \emph{coverage} caracterizam um perfil de boa aderência à referência e representação espacial limitada. Um escore elevado de \emph{headway} associado a menor \emph{closeness} indica redução expressiva do erro inicial com afastamento residual relevante. Já a combinação de \emph{coverage} elevada e \emph{regularity} reduzida corresponde a uma representação extensa da referência, acompanhada de heterogeneidade no espaçamento entre soluções. O Exemplo~14 apresenta o radar obtido em uma execução do NSGA-II, juntamente com distribuições de distâncias e séries históricas das métricas.
+
+\subsection{Procedimento de avaliação no MoeaBench}
+\label{subsec:mbfair:api}
+
+A interface \MBFapi{mb.clinic.audit(exp)} reúne a medição física, a calibração dos Q-scores e a síntese diagnóstica de uma execução. O objeto retornado disponibiliza relatórios específicos para as métricas físicas (\MBFapi{fr}) e para os escores clínicos (\MBFapi{quality}). Os módulos de visualização permitem examinar a geometria da aproximação (\MBFapi{topology}), o perfil multidimensional (\MBFapi{radar}), as distribuições empíricas acumuladas (\MBFapi{ecdf}), as frequências das distâncias (\MBFapi{density}) e as trajetórias por geração (\MBFapi{history}).
+
+\begin{lstlisting}[style=MBFairPython,caption={Consulta das métricas FAIR e visualização dos indicadores clínicos após a execução.},label={lst:mbfair:rotina}]
+import moeabench as mb
+
+resultado = mb.clinic.audit(exp)
+resultado.fr.report()
+resultado.quality.report()
+mb.view.radar(exp)
+mb.view.ecdf(exp, metric="closeness")
+mb.view.history(exp, domain="clinic", metric="coverage")
+\end{lstlisting}
+
+A análise requer a identificação do problema, do algoritmo, do orçamento computacional e do conjunto de referência empregado. Os estudos seguintes reproduzem resultados de exemplos distribuídos com o MoeaBench e conservam a numeração dos respectivos scripts.
+
+\subsection{Resultados experimentais}
+\label{subsec:mbfair:experimentos}
+
+Os dados foram coletados em 17 de outubro de 2026, utilizando o MoeaBench v0.16.1. O Exemplo~13 foi novamente executado após a atualização de seu script, com resultados derivados de uma única execução. As tabelas reproduzem os valores apresentados nos relatórios, e as figuras correspondem aos arquivos produzidos pelos próprios exemplos. A seleção reúne aplicações em DPF1, DPF2, DTLZ1 e DTLZ2, incluindo métricas físicas, Q-scores, instrumentos de visualização e calibração para quatro objetivos.
+
+\Needspace{9\baselineskip}
+\input{capitulos/fair/secoes/exemplo_11.tex}
+
+\Needspace{9\baselineskip}
+\input{capitulos/fair/secoes/exemplo_12.tex}
+
+\Needspace{9\baselineskip}
+\input{capitulos/fair/secoes/exemplo_13.tex}
+
+\Needspace{9\baselineskip}
+\input{capitulos/fair/secoes/exemplo_14.tex}
+
+\Needspace{9\baselineskip}
+\input{capitulos/fair/secoes/exemplo_18.tex}
+
+\subsection{Considerações sobre os resultados}
+\label{subsec:mbfair:conclusao}
+
+O conjunto de experimentos evidencia a complementaridade das dimensões examinadas pelo FAIR. O Exemplo~12 documenta as medidas físicas da aproximação produzida em DTLZ2; o Exemplo~13 apresenta o contraste entre escores elevados de proximidade e progresso longitudinal e escores reduzidos de cobertura e distribuição. No Exemplo~14, o radar permite examinar a composição do perfil clínico, enquanto as curvas acumuladas, histogramas e históricos acrescentam informações sobre a distribuição das distâncias e sua evolução ao longo das gerações. As execuções do Exemplo~11 ilustram a aplicação da auditoria a problemas com geometrias distintas, e o Exemplo~18 documenta o procedimento de calibração para uma configuração de quatro objetivos.
+
+A decomposição proposta pelo FAIR oferece uma descrição estruturada do desempenho multiobjetivo, articulando convergência, representação da fronteira, organização espacial e progresso da busca. A combinação de métricas físicas, escores calibrados e representações gráficas favorece a interpretação de aproximações com características heterogêneas e permite relacionar os diagnósticos a propriedades geométricas observáveis nos resultados experimentais.

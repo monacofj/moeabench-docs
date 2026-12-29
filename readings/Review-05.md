@@ -1,0 +1,44 @@
+# Revisão crítica dirigida — representação de conjuntos não dominados (05/11/2026)
+
+**Finalidade.** Examinar a pertinência de problemas de representação de alternativas para uma possível pesquisa sobre decisão pós-otimização com o MoeaBench, sem antecipar uma questão científica inédita.
+
+**Fontes primárias.** (A) Niclas Boehmer e Maximilian T. Wittmann, *Picking a Representative Set of Solutions in Multiobjective Optimization: Axioms, Algorithms, and Experiments*, AAAI 2026, DOI [10.1609/aaai.v40i20.38714](https://doi.org/10.1609/aaai.v40i20.38714), versão integral de 35 páginas [arXiv:2511.10716](https://arxiv.org/pdf/2511.10716), especialmente seções 2–6. (B) Marie Humbert-Ropers, Lucie Galand e Daniel Vanderpooten, *On the representation of the non-dominated set of multiobjective optimization problems*, EJOR 332(3), 2026, pp. 912–923, DOI [10.1016/j.ejor.2025.11.030](https://doi.org/10.1016/j.ejor.2025.11.030), material textual disponibilizado pela [editora](https://www.sciencedirect.com/science/article/pii/S0377221725009403).
+
+**Acesso e alcance da auditoria.** Os arquivos `readings/2511.10716v1.pdf` e `readings/1-s2.0-S0377221725009403-main.pdf` foram confirmados na branch `main` do GitHub. A conexão do GitHub retorna metadados, mas não disponibilizou os bytes do segundo PDF para extração integral. Portanto, o texto de Boehmer e Wittmann foi examinado integralmente por sua versão arXiv; para Humbert-Ropers et al., a análise abaixo usa texto editorial acessível, incluindo introdução, formulação geral, descrição de seções, destaques e sumário de resultados, mas **não** substitui uma auditoria página a página do PDF enviado. Evitam-se alegações sobre teoremas, números experimentais ou limitações do artigo B que não estejam sustentadas por esse material.
+
+## A. Boehmer e Wittmann: problema resolvido, resultados e fronteiras
+
+**Objeto matemático.** A entrada é um conjunto finito `A` de vetores de objetivos Pareto-ótimos em `R^d`; escolhe-se um subconjunto `S ⊆ A` de cardinalidade `k`, denominado *slate*. No tratamento operacional, os autores identificam alternativas com vetores de objetivos; não modelam explicitamente as configurações `x` nem relações no espaço de decisões. O estudo do problema combinatório de escolher `k` pontos não equivale a investigar as estruturas combinatórias das variáveis originais de decisão.
+
+**Qualidade da representação.** Os critérios contrastados são uniformidade (maximizar a distância mínima entre pontos selecionados), cobertura (minimizar a maior distância de qualquer ponto a seu representante) e *directed coverage*, nova medida assimétrica que desconsidera vantagens do representante e acumula somente perdas de desempenho em relação ao ponto representado. Empregam distância `l1` e variante orientada. Não se limitam a comparar implementações: formulam axiomas, demonstram quais medidas os satisfazem e estabelecem propriedades de complexidade.
+
+**Resultados formais.** Entre cinco axiomas estão monotonicidade, *epsilon-split proofness*, monotonicidade de extremos, consistência para alternativas de destaque e para outliers. Nenhuma medida satisfaz todos. A cobertura orientada satisfaz monotonicidade, propriedade violada por cobertura e uniformidade. O artigo estabelece casos polinomiais com dois objetivos e demonstra NP-dificuldade para os três critérios com três objetivos cardinais; considera ainda objetivos ordinais e binários (*approval*), com resultados condicionados ao número de objetivos. Assim, não seria correto propor como novidade genérica um indicador de representatividade ou o reconhecimento de trade-offs entre critérios.
+
+**Experimentos.** Usam frentes ZDT, DTLZ e PGMORL, com seleção via programação inteira (Gurobi). Quando há mais de 200 alternativas, reduzem aleatoriamente a 200 por viabilidade computacional. Comparam subconjuntos de tamanhos relativos de 5%, 10% e 25% segundo uniformidade, cobertura, cobertura orientada, hipervolume e desempenho agregado. Não realizam estudos com decisores nem demonstram melhora de escolhas humanas; as conclusões empíricas referem-se aos indicadores estudados.
+
+**Limitações expressamente reconhecidas na discussão (seção 6).** Os autores indicam investigação de caracterizações e impossibilidades axiomáticas, axiomas para objetivos ordinais/binários, complexidade em dimensão ordinal fixa, outras medidas e relações com representação proporcional em escolha social. **Não** afirmam como lacuna principal a ausência de espaço de decisões: essa é uma delimitação de escopo que inferimos da formulação.
+
+## B. Humbert-Ropers, Galand e Vanderpooten: escopo confirmado
+
+**Objeto formal.** O artigo trabalha sobre o conjunto de pontos não dominados no espaço dos objetivos (`Y_N`). Sua contribuição central é a noção de relação de representação: as condições pelas quais um ponto pode representar outro. A representação resultante deve cumprir requisitos expressos como cobertura, não redundância e cardinalidade. Os autores discutem propriedades desejáveis e não desejáveis de relações; comparam diferentes relações; e definem representações personalizadas a partir de informação de preferência.
+
+**O que já não pode ser reivindicado como novo.** Formalizar representatividade; distinguir representatividade de mera dispersão geométrica; combinar cobertura, baixa redundância e cardinalidade; incorporar preferências às relações de representação. A introdução da publicação discute explicitamente o desenvolvimento prévio dessas ideias, inclusive problemas discretos/combinatórios.
+
+**Delimitações visíveis no texto disponibilizado.** A representação é definida sobre pontos `y=F(x)`, sem descrição de relações ou distâncias entre configurações `x`. A seção experimental de comparação de representações considera `Y_N` explicitamente dado (por enumeração completa ou geração conhecida), cenário distinto de algumas aproximações de MOEAs. **Entretanto**, essas características não provam por si mesmas uma lacuna científica: outras publicações estudam decisão e objetivo conjuntamente, e aproximações discretas já têm vasta literatura.
+
+**Pendente.** Conferir no PDF integral as condições exatas das relações, resultados gerais, método computacional e números dos experimentos; verificar se há restrições implícitas em `X`, `Y_N` ou na definição de preferência que mudem as comparações. Nenhum teorema específico do artigo B é atribuído sem essa conferência.
+
+## C. Confronto com o MoeaBench
+
+O MoeaBench já conserva variáveis de decisão, resultados objetivos, múltiplas populações finais, métricas e estatística de diferentes execuções. Portanto, obter uma união de 30 populações, comparar dispersões entre sementes ou aplicar uma seleção de `k` soluções não configura automaticamente contribuição científica.
+
+Os dois trabalhos examinam formalmente a representatividade **em termos dos vetores de objetivos**. Nessa descrição, alternativas `x_1 ≠ x_2` que satisfazem `F(x_1)=F(x_2)` são indistinguíveis. Este é um limite **desses modelos**, não uma lacuna demonstrada no campo como um todo. Trabalhos sobre agrupamento simultâneo nos dois espaços (Ulrich, 2013), análise de dados (Bandaru et al., 2017) e visualização/descoberta de conhecimento (Smedberg e Bandaru, 2023) precisam ser confrontados antes de reivindicar qualquer novidade derivada dessa observação.
+
+## D. Conclusões e próximos testes de originalidade
+
+1. **Descartado como lacuna genérica:** 'não existe formalização de subconjuntos representativos' e 'não há métodos para selecionar `k` alternativas'; ambas são afirmações contrariadas pelos artigos.
+2. **Também insuficiente:** 'considerar o espaço de decisões' ou 'analisar múltiplas execuções'. A primeira direção possui antecedentes; a segunda já é uma capacidade do MoeaBench.
+3. **Investigações ainda não resolvidas por estes dois artigos, mas sem originalidade confirmada:** como formalizar a representação de alternativas `(x,F(x))` de modo sensível à estrutura de decisões discretas; quais requisitos axiomáticos seriam compatíveis; como avaliar conjuntos representativos obtidos de aproximações finitas sem confundir a qualidade da aproximação com a da representação. **Esses itens são hipóteses de lacunas extraídas de uma comparação restrita, não constatações de problemas abertos na literatura.**
+4. **Trabalhos que precisam ser confrontados agora:** Ulrich (2013), Löhken, Klamroth e Sayın (2025, resumo acessível), Bazgan et al. (2017), Kirlik e Sayın (2025), e métodos de representação e robustez que incluam estruturas do espaço de decisões. Somente uma limitação precisa, que sobreviva a essa comparação, justificará fixar a questão do projeto.
+
+**Resultado da auditoria:** a linha de pesquisa sobre representações é matematicamente madura. A existência de uma questão original compatível com os objetivos do projeto **permanece não demonstrada**. Não alterar a questão em `plano-pesquisa/introducao.tex` até que essa comparação seja concluída.

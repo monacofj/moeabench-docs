@@ -1,0 +1,27 @@
+\section{Definição e avaliação de um problema personalizado}\label{sec:mbex05}
+
+O MoeaBench pode avaliar um problema de otimização definido pelo pesquisador, com o mesmo fluxo de análise dos problemas já disponíveis na biblioteca? Neste estudo, construímos um problema com três objetivos e dez variáveis de decisão. A avaliação recebe uma coleção de decisões e devolve os respectivos vetores de objetivos; o script também define como amostrar o conjunto ótimo para permitir sua calibração.
+
+\begin{lstlisting}[style=MoeaBenchPython,caption={Avaliação vetorizada de um problema de três objetivos.},label={lst:mbex05}]
+class MyProblem(mb.mops.BaseMop):
+    def evaluation(self, X, n_ieq_constr=0):
+        theta = X[:, :2] * (np.pi / 2)
+        g = np.sum((X[:, 2:] - 0.5)**2, axis=1)
+        f1 = (1 + g) * np.cos(theta[:, 0]) * np.cos(theta[:, 1])
+        f2 = (1 + g) * np.cos(theta[:, 0]) * np.sin(theta[:, 1])
+        f3 = (1 + g) * np.sin(theta[:, 0])
+        return {'F': np.column_stack([f1, f2, f3])}
+
+# O script completo tambem define __init__ e ps().
+mop = MyProblem()
+mop.calibrate()
+exp.mop = mop
+exp.run()
+mb.view.topology(exp)
+\end{lstlisting}
+
+Nesse modelo, as últimas oito variáveis determinam um afastamento radial dado por \(g=\sum_{j=3}^{10}(x_j-0{,}5)^2\). Quando elas se aproximam de 0,5, esse afastamento diminui e a frente assume a geometria esférica desejada. A pergunta prática é se a otimização consegue encontrar soluções próximas dessa região, mesmo tratando-se de um problema criado pelo usuário.
+
+\MBfigura{example_05_01_topology}{Frente aproximada obtida para o problema personalizado.}{ex05-topology}
+
+Consultando \MBapi{len(exp.non_dominated())}, encontramos \textbf{200 soluções não dominadas} no resultado final, distribuídas na superfície esperada. O resultado ilustra a utilidade da interface comum: após definir a avaliação e a referência do problema, podemos executar, visualizar e medir o comportamento da busca com as mesmas operações utilizadas nos exemplos anteriores. O radar clínico também produzido pelo script ficará para o capítulo FAIR, que introduzirá seus indicadores em contexto.

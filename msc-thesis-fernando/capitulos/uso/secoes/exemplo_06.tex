@@ -1,0 +1,21 @@
+\section{Comparação estatística de desempenho entre algoritmos}\label{sec:mbex06}
+
+Uma diferença entre médias finais reflete uma vantagem consistente ou apenas a variabilidade das execuções? Para formular essa pergunta de maneira mais informativa, comparamos dez execuções de NSGA-III e dez de SPEA2 no DTLZ2, tomando o HV final como medida de desempenho. Os métodos estatísticos oferecem três perspectivas: posição relativa dos resultados, forma das distribuições e frequência de vitórias de um algoritmo sobre o outro.
+
+\begin{lstlisting}[style=MoeaBenchPython,caption={Comparações estatísticas do hypervolume entre algoritmos.},label={lst:mbex06}]
+res_shift = mb.stats.perf_shift(exp1, exp2,
+                                metric=mb.metrics.hv)
+res_match = mb.stats.perf_match(exp1, exp2,
+                                metric=mb.metrics.hv)
+res_win = mb.stats.perf_win(exp1, exp2,
+                            metric=mb.metrics.hv)
+res_shift.report(); res_match.report(); res_win.report()
+\end{lstlisting}
+
+A média final do HV foi \textbf{0,910163} para NSGA-III e \textbf{0,908959} para SPEA2, sob referência compartilhada. A diferença é pequena. O teste de \emph{Mann--Whitney}, apresentado por \MBapi{res_shift.report()}, compara a posição relativa dos valores das duas amostras: se um algoritmo costuma obter resultados sistematicamente maiores, seus valores tendem a ocupar posições superiores quando todos são ordenados. O valor de \(p\) resume a compatibilidade dos dados com a hipótese de ausência de diferença usada no teste: quanto menor esse valor, mais forte a evidência de uma separação. Aqui, \(p=\textbf{0{,}570750}\), e as posições dos resultados se sobrepõem amplamente.
+
+O teste de \emph{Kolmogorov--Smirnov} (KS), consultado por \MBapi{res_match.report()}, examina outra característica: a maior distância entre as distribuições acumuladas dos HVs. Ele permite perceber diferenças de dispersão e de formato, além de mudanças de posição. Com \(p=\textbf{0{,}786930}\), as distribuições observadas aparecem próximas sob esse critério.
+
+Por fim, \(A_{12}\), retornado por \MBapi{res_win.report()}, tem interpretação especialmente direta: é a probabilidade estimada de que o HV de uma execução sorteada do primeiro algoritmo supere o de uma execução sorteada do segundo, contando empates pela metade. O valor \textbf{0,58} corresponde a uma vantagem ordinal modesta do NSGA-III, próxima do equilíbrio em 0,5.
+
+A resposta oferecida pelo conjunto dos indicadores é, portanto, bastante concreta: \textbf{os dois métodos produziram desempenhos finais semelhantes nas dez repetições}, com leve vantagem de ordenação para o NSGA-III. Os três procedimentos ajudam a transformar a comparação de duas médias em uma análise de como os resultados variam entre execuções.

@@ -1,0 +1,9 @@
+%% Configuracao institucional restrita ao ICMC/USP.
+%% O projeto da dissertacao nao distribui modelos de outras unidades.
+\newcommand{\siglaunidade}[1]{%
+  \ifthenelse{\equal{#1}{ICMC}}{%
+    \input{USPSC-pre-textual-ICMC}%
+  }{%
+    \PackageError{USPSC}{Unidade nao suportada: #1}{Este projeto disponibiliza somente a configuracao ICMC.}%
+  }%
+}

@@ -1,0 +1,14 @@
+% apendices/calibracao/preambulo.tex -- incluir antes de \begin{document}.
+\usepackage{graphicx}
+\usepackage{pdflscape}
+\usepackage{float}
+\newcommand{\MBPAfig}[3]{%
+  \clearpage
+  \begin{landscape}
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.99\linewidth,height=0.79\textheight,keepaspectratio]{apendices/calibracao/figuras/#1}%
+    \caption{#2}\label{fig:mbpendice:#3}
+  \end{figure}
+  \end{landscape}%
+}

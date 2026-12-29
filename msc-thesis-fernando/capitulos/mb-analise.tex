@@ -1,0 +1,82 @@
+\section{Módulos de análise e domínios analíticos}
+\label{subsec:mb-dominios}
+
+A API analítica do MoeaBench organiza seus métodos nos módulos \code{mb.metrics}, \code{mb.stats} e \code{mb.view}. A Tabela~\ref{tab:mb-metodos-analiticos} reúne os principais métodos desses módulos, agrupados por módulo, e resume a função de cada um. O módulo \code{mb.clinic} complementa essa estrutura com a síntese diagnóstica associada às métricas FAIR e aos Q-scores; seus recursos são ilustrados adiante na seção sobre relatórios e auditoria e discutidos no capítulo dedicado às métricas FAIR.
+
+\scriptsize
+\begin{longtable}{p{0.32\textwidth} p{0.60\textwidth}}
+\caption{Métodos dos módulos analíticos e suas funções.}
+\label{tab:mb-metodos-analiticos}\\
+\hline
+\textbf{Método} & \textbf{Função} \\
+\hline
+\endfirsthead
+\multicolumn{2}{c}{\tablename~\thetable{} -- continuação}\\
+\hline
+\textbf{Método} & \textbf{Função} \\
+\hline
+\endhead
+\hline
+\multicolumn{2}{r}{Continua na página seguinte}\\
+\endfoot
+\hline
+\endlastfoot
+
+\multicolumn{2}{l}{\textbf{Módulo \code{mb.metrics}}}\\
+\hline
+\code{mb.metrics.hypervolume} / \code{mb.metrics.hv} & Calcula o volume dominado pela população nas escalas física (\code{raw}), relativa ao melhor resultado da sessão ou das referências fornecidas (\code{rel}) e normalizada pelo hipervolume do \textit{ground truth} (\code{abs}). \\
+\code{mb.metrics.gd} & Calcula a Generational Distance, distância entre as soluções obtidas e a referência. \\
+\code{mb.metrics.gdplus} & Calcula a variante GD+, que incorpora a relação de dominância na medida de distância. \\
+\code{mb.metrics.igd} & Calcula a Inverted Generational Distance, avaliando a distância dos pontos da referência às soluções obtidas. \\
+\code{mb.metrics.igdplus} & Calcula a variante IGD+, que incorpora a relação de dominância na distância inversa. \\
+\code{mb.metrics.emd} & Calcula a média das distâncias unidimensionais de Wasserstein entre os valores de cada objetivo da população e da referência. \\
+\code{mb.metrics.front\_ratio} & Calcula, por geração, a proporção de indivíduos não dominados na população. \\
+
+\multicolumn{2}{l}{\textbf{Módulo \code{mb.stats}}}\\
+\hline
+\code{mb.stats.attainment} & Calcula a superfície de atingibilidade empírica para um nível definido pela proporção de execuções que alcançam cada região do espaço objetivo. \\
+\code{mb.stats.attainment\_gap} & Compara superfícies de atingibilidade de dois métodos, permitindo examinar diferenças de cobertura espacial. \\
+\code{mb.stats.topo\_compare} & Compara, por eixo selecionado, distribuições no espaço de objetivos ou de decisão segundo o método estatístico escolhido. \\
+\code{mb.stats.topo\_match} & Atalho de comparação por eixo baseado no teste Kolmogorov--Smirnov. \\
+\code{mb.stats.topo\_shift} & Atalho baseado na distância de Wasserstein (EMD) unidimensional em cada eixo selecionado, para quantificar deslocamentos entre distribuições marginais. \\
+\code{mb.stats.topo\_tail} & Atalho baseado no teste Anderson--Darling k-amostral para comparar distribuições em cada eixo. \\
+\code{mb.stats.perf\_compare} & Compara o desempenho de métodos a partir de uma métrica e de um procedimento estatístico selecionado. \\
+\code{mb.stats.perf\_shift} & Atalho de comparação de desempenho baseado no teste de Mann--Whitney. \\
+\code{mb.stats.perf\_match} & Atalho que aplica o teste Kolmogorov--Smirnov de duas amostras para comparar distribuições de desempenho. \\
+\code{mb.stats.perf\_win} & Calcula o efeito A12: a proporção de pares em que o valor do primeiro grupo é maior que o do segundo, contando empates como meia vitória. \\
+\code{mb.stats.ranks} & Analisa a distribuição dos indivíduos entre camadas de não dominância e resume propriedades como frequência e profundidade das camadas. \\
+\code{mb.stats.strata} & Relaciona a qualidade das soluções à camada de dominância, em análises individuais ou agregadas entre execuções. \\
+\code{mb.stats.tiers} & Combina populações de dois métodos em camadas globais para comparar sua ocupação relativa e dominância. \\
+\code{mb.stats.emd} & Calcula a distância Earth Mover entre perfis de estratos, resumindo o deslocamento das frequências entre camadas de dominância. \\
+
+\multicolumn{2}{l}{\textbf{Módulo \code{mb.view}}}\\
+\hline
+\code{mb.view.topology} & Representa a fronteira de Pareto ou a nuvem da população em duas ou três dimensões, nos espaços de objetivos ou de decisão; pode incluir uma referência de \textit{ground truth}. \\
+\code{mb.view.bands} & Representa bandas de atingibilidade empírica, mostrando corredores espaciais alcançados por diferentes proporções das execuções. \\
+\code{mb.view.gap} & Sobrepõe superfícies de atingibilidade para comparar a cobertura espacial entre métodos. \\
+\code{mb.view.density} & Representa por KDE as distribuições espaciais das soluções ou a distribuição de valores de métricas. \\
+\code{mb.view.history} & Apresenta a evolução de uma métrica ao longo das gerações, incluindo trajetória média e dispersão entre execuções. \\
+\code{mb.view.spread} & Compara distribuições de desempenho por diagramas de caixa e, entre dois métodos, anota significância estatística e efeito A12. \\
+\code{mb.view.ranks} & Visualiza a distribuição da população entre camadas de não dominância. \\
+\code{mb.view.strata} & Visualiza a relação entre qualidade e camada de dominância, individualmente ou de forma agregada. \\
+\code{mb.view.tiers} & Visualiza a ocupação das camadas globais usadas para comparar dois métodos. \\
+\end{longtable}
+\normalsize
+
+A escolha do método depende da pergunta analítica e do objeto disponível: as métricas resumem o desempenho, os testes comparam distribuições e as visualizações evidenciam sua evolução e estrutura.
+
+\subsection{Domínio topológico}
+
+O domínio topológico examina a distribuição espacial das soluções nos espaços de objetivos e de decisão. No espaço de objetivos, a análise caracteriza a geometria e a cobertura da aproximação da fronteira de Pareto; no espaço de decisão, investiga as regiões de busca que originaram essas soluções. A comparação entre os espaços permite distinguir métodos que alcançam regiões semelhantes em objetivos por meio de estratégias de decisão diferentes. Também permite avaliar a consistência da cobertura entre execuções e localizar regiões alcançadas por um método, mas não por outro. As funções topológicas de \code{mb.stats} e \code{mb.view} descritas na tabela oferecem, respectivamente, objetos de comparação e formas de examinar sua distribuição espacial.
+
+\subsection{Domínio de desempenho}
+
+O domínio de desempenho resume resultados multiobjetivo em medidas quantitativas, acompanhando sua evolução ao longo das gerações e sua variabilidade entre execuções. As métricas da tabela respondem a propriedades distintas: volume dominado, distância em relação à referência, diferenças entre distribuições marginais por objetivo e proporção de indivíduos não dominados. A interpretação depende da medida empregada e da referência utilizada. Em particular, o hipervolume normalizado pelo hipervolume de uma amostragem discreta de \textit{ground truth} depende da resolução dessa amostragem. As funções de comparação estatística apoiam a avaliação das diferenças entre métodos, enquanto as visualizações apresentam trajetórias, distribuições e dispersões.
+
+\subsection{Domínio de estratificação}
+
+O domínio de estratificação descreve a organização interna da população por camadas de não dominância. A distribuição entre camadas informa a profundidade da estrutura populacional; a relação entre camada e qualidade mostra como os indivíduos se distribuem entre posições de dominância; e a comparação por camadas globais permite examinar a ocupação relativa de duas populações. A análise pode focalizar a estrutura de uma execução ou resumir padrões observados em várias execuções. Com isso, a estratificação complementa os indicadores agregados de desempenho, ao revelar como a qualidade está distribuída entre os indivíduos.
+
+Para comparar a estrutura de duas populações por suas frequências nas camadas, \code{mb.stats.emd} calcula a distância de Wasserstein entre os perfis de estratos. O resultado resume o deslocamento da distribuição de indivíduos ao longo das camadas de dominância.
+
+Os três domínios podem ser combinados de acordo com a pergunta de pesquisa. Uma diferença em indicadores de desempenho pode ser examinada junto à cobertura topológica que a acompanha; a estratificação, por sua vez, pode mostrar se a qualidade observada está distribuída pela população ou concentrada em determinadas camadas. Essa organização conecta as funções da API às diferentes perspectivas de análise dos resultados experimentais.

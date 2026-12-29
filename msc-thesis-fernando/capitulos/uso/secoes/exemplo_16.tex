@@ -1,0 +1,17 @@
+\section{Variabilidade espacial em duas e três dimensões}\label{sec:mbex16}
+
+Como representar a regularidade com que algoritmos atingem uma região quando o problema tem dois ou três objetivos? Retomamos as superfícies de atingimento da Seção~\ref{sec:mbex07}, agora comparando NSGA-II e MOEA/D em dez execuções por algoritmo. A ênfase está nas formas de visualizar o mesmo fenômeno, sem reduzir toda a comparação a um único indicador de qualidade.
+
+\begin{lstlisting}[style=MoeaBenchPython,caption={Representações de corredores de atingimento.},label={lst:mbex16}]
+mb.view.bands(exp1_3D, exp2_3D,
+              levels=[0.1, 0.5, 0.9], style='step')
+mb.view.bands(exp1_2D, exp2_2D,
+              levels=[0.1, 0.5, 0.9], style='fill')
+\end{lstlisting}
+
+Os níveis de \textbf{10\%, 50\% e 90\%} indicam a frequência com que uma região do espaço de objetivos é atingida ao longo das repetições. Quanto mais afastadas as superfícies desses níveis, mais sensível é a região às variações entre execuções. Em três objetivos, os degraus ajudam a representar os limites de atingimento; em dois, a área preenchida deixa evidente a faixa de resultados entre condições mais favoráveis e mais frequentes.
+
+\MBfigura{example_16_01_bands}{Superfícies de atingimento de NSGA-II e MOEA/D em três objetivos.}{ex16-3d}
+\MBfigura{example_16_03_bands}{Faixas de atingimento no DTLZ2 com dois objetivos.}{ex16-2d}
+
+Como informação complementar, ao reunir as dez populações finais de cada algoritmo, a consulta \MBapi{len(exp.non_dominated())} registra \textbf{833} soluções globalmente não dominadas para NSGA-II e \textbf{506} para MOEA/D no caso tridimensional; no bidimensional, os totais são \textbf{674} e \textbf{370}. As superfícies acrescentam a esses totais a localização das regiões alcançadas em diferentes proporções de execuções. Assim, o leitor passa de \emph{quantas} soluções foram preservadas para \emph{onde} e \emph{com que frequência} elas aparecem.

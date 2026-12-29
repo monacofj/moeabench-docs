@@ -1,0 +1,24 @@
+\subsubsection{Calibração clínica em DTLZ2 com quatro objetivos (Exemplo 18)}
+\label{subsubsec:mbfair:ex18}
+
+O Exemplo~18 aplica a análise clínica ao problema DTLZ2 com quatro objetivos, utilizando NSGA-III, população de 40 indivíduos e 20 gerações. A configuração emprega um arquivo auxiliar de calibração (\emph{sidecar}) que reúne a referência e os parâmetros necessários à avaliação dos Q-scores. A Listagem~\ref{lst:mbfair:ex18} apresenta a execução, a geração do perfil de calibração e a chamada de auditoria associada.
+
+\begin{lstlisting}[style=MBFairPython,caption={Calibração específica e auditoria clínica de DTLZ2 com quatro objetivos (Exemplo 18).},label={lst:mbfair:ex18}]
+mop = mb.mops.DTLZ2(M=4)
+exp = mb.experiment(
+    mop=mop,
+    moea=mb.moeas.NSGA3(population=40, generations=20)
+)
+exp.run(repeat=1)
+
+mop.calibrate(size=40, source_baseline="dtlz2_m4_demo.json",
+              force=True)
+resultado = mb.clinic.audit(
+    exp, source_baseline="dtlz2_m4_demo.json"
+)
+resultado.report()
+\end{lstlisting}
+
+A execução registrou 40 indivíduos no conjunto final, todos classificados como não dominados. O processo de calibração gerou uma amostragem analítica da referência e o arquivo \MBFapi{dtlz2_m4_demo.json}, posteriormente fornecido ao auditor. O relatório clínico indicou convergência forte e avaliações inferiores nas dimensões de cobertura, continuidade e regularidade espacial.
+
+A configuração exemplifica o procedimento de extensão do diagnóstico a problemas com diferentes números de objetivos. A calibração produz um perfil associado ao problema e à cardinalidade selecionada, que pode ser reutilizado na avaliação subsequente. A persistência desse perfil em um \emph{sidecar} também explicita a dependência dos Q-scores em relação às condições geométricas e estatísticas adotadas para sua construção.

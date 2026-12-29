@@ -1,0 +1,206 @@
+%% main.tex - Projeto adaptado para o padrão USPSC/ICMC
+%% Base: Pacote USPSC 3.2 - Campus USP de São Carlos
+%% Conteúdo migrado do projeto original do autor.
+%% IMPORTANTE: revise os campos em pretextuais/dados.tex antes do depósito.
+
+\documentclass[
+12pt,
+openany,
+oneside,
+a4paper,
+chapter=TITLE,
+english,
+brazil
+]{USPSC-classe/USPSC}
+
+% Pacotes básicos do modelo USPSC
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{lastpage}
+\usepackage{indentfirst}
+\usepackage{color}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\usepackage{tikz-cd}
+\usepackage{microtype}
+\usepackage{makeidx}
+\usepackage{hyphenat}
+\usepackage[absolute]{textpos}
+\usepackage{eso-pic}
+\usepackage{makebox}
+\usepackage{pdfpages}
+
+% Pacotes matemáticos e de tabelas usados no projeto original
+\usepackage{amsmath,amssymb}
+\usepackage{multicol}
+\usepackage{multirow}
+\usepackage{longtable}
+\usepackage{threeparttablex}
+\usepackage{array}
+\usepackage{booktabs}
+
+% Código-fonte: o projeto original usa listings
+\usepackage{listings}
+\definecolor{codebg}{RGB}{248,248,248}
+\definecolor{codeframe}{RGB}{220,220,220}
+\definecolor{codekw}{RGB}{0,82,147}
+\definecolor{codestr}{RGB}{120,70,0}
+\lstdefinestyle{pythoncode}{
+  language=Python,
+  basicstyle=\ttfamily\tiny,
+  keywordstyle=\color{codekw}\bfseries,
+  stringstyle=\color{codestr},
+  commentstyle=\color{gray}\itshape,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  stepnumber=1,
+  numbersep=8pt,
+  showstringspaces=false,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{codeframe},
+  backgroundcolor=\color{codebg},
+  captionpos=t,
+  tabsize=4
+}
+\renewcommand{\lstlistingname}{Código}
+\newcommand{\code}[1]{{\small\texttt{#1}}}
+
+% Citações ABNT do modelo USPSC
+\usepackage[alf, abnt-emphasize=bf, abnt-thesis-year=both, abnt-repeated-author-omit=no, abnt-last-names=abnt, abnt-etal-cite=3, abnt-etal-list=3, abnt-etal-text=it, abnt-and-type=e, abnt-doi=doi, abnt-url-package=none, abnt-verbatim-entry=no]{abntex2cite}
+\bibliographystyle{USPSC-classe/abntex2-alf-USPSC}
+\usepackage{USPSC-classe/ABNT6023-10520}
+
+% Compatibilidade com comandos natbib usados no projeto original
+\providecommand{\citep}[1]{\cite{#1}}
+\providecommand{\citet}[1]{\citeonline{#1}}
+\providecommand{\citealp}[1]{\citeauthor{#1}, \citeyear{#1}}
+
+% Dados institucionais e do programa: mestrado PPG-CCMC em português
+\siglaunidade{ICMC}
+\input{pretextuais/dados}
+\programa{MCCp}
+
+% Configuração do PDF
+\definecolor{blue}{RGB}{41,5,195}
+\makeatletter
+\hypersetup{
+  pdftitle={\@title},
+  pdfauthor={\@author},
+  pdfsubject={\imprimirpreambulo},
+  pdfcreator={LaTeX with abnTeX2},
+  pdfkeywords={otimização multiobjetivo}{MOEA}{MoeaBench}{benchmarking}{USPSC},
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  filecolor=black,
+  urlcolor=black,
+  bookmarksdepth=4
+}
+\makeatother
+
+% Espaçamentos do padrão USPSC
+\setlength{\parindent}{1.3cm}
+\setlength{\parskip}{0.2cm}
+\makeindex
+
+\input{capitulos/uso/preambulo.tex}
+\input{capitulos/fair/preambulo}
+\input{apendices/calibracao/preambulo}
+
+\begin{document}
+\selectlanguage{brazil}
+\frenchspacing
+
+% Formatação dos títulos
+\renewcommand{\ABNTEXchapterfontsize}{\fontsize{12}{12}\bfseries}
+\renewcommand{\ABNTEXsectionfontsize}{\fontsize{12}{12}\bfseries}
+\renewcommand{\ABNTEXsubsectionfontsize}{\fontsize{12}{12}\normalfont}
+\renewcommand{\ABNTEXsubsubsectionfontsize}{\fontsize{12}{12}\normalfont}
+\renewcommand{\ABNTEXsubsubsubsectionfontsize}{\fontsize{12}{12}\normalfont}
+
+% ----------------------------------------------------------
+% ELEMENTOS PRÉ-TEXTUAIS
+% ----------------------------------------------------------
+\pretextual
+
+% Capa e folha de rosto ICMC
+\include{pretextuais/capa}
+\AddToShipoutPicture{\BackgroundBranco}
+\imprimirfolharostocar*
+
+% Ficha catalográfica: substitua pretextuais/ficha.pdf pela versão oficial antes do depósito.
+\includepdf[pages=1]{pretextuais/ficha.pdf}
+
+% Folha de rosto adicional do ICMC
+\data{July 2026}
+\imprimirfolhaderostoadic*
+\clearpage
+
+\clearpage
+
+
+% Resumo e abstract adaptados a partir do main original
+\data{Julho de 2026}
+\include{pretextuais/resumo}
+
+\data{July 2026}
+\include{pretextuais/abstract}
+
+
+\pdfbookmark[0]{\listfigurename}{lof}
+\listoffigures*
+\clearpage
+
+\pdfbookmark[0]{\listtablename}{lot}
+\listoftables*
+\clearpage
+
+\pdfbookmark[0]{\contentsname}{toc}
+\tableofcontents*
+\clearpage
+
+% ----------------------------------------------------------
+% ELEMENTOS TEXTUAIS
+% ----------------------------------------------------------
+\textual
+
+\include{capitulos/intro}
+\include{capitulos/review}
+\include{capitulos/benchmarks}
+\include{capitulos/mb}
+
+\chapter{Exemplos de uso}
+A seguir alguns exemplos de casos de uso do pacote MoeaBench.
+\input{capitulos/uso/conteudo}
+
+
+
+\chapter{Métricas FAIR}
+\input{capitulos/fair/conteudo}
+
+
+\include{capitulos/conclusao}
+
+\chapter*{APÊNDICE}
+\addcontentsline{toc}{chapter}{APÊNDICE}
+\input{apendices/calibracao/conteudo}
+
+
+\chapter*{Declaração do uso de IA}
+\addcontentsline{toc}{chapter}{Declaração do uso de IA}
+Ferramentas auxiliares de assistência por IA foram utilizadas neste projeto sob a supervisão dos autores para tarefas técnicas, como manutenção do repositório, detecção de defeitos, auditoria de conformidade do código, automação da suíte de testes e refinamento da documentação. Os autores humanos permanecem integralmente responsáveis pelo trabalho intelectual e mantêm controle efetivo sobre o projeto e a implementação das funcionalidades do software, as decisões arquiteturais e o desenvolvimento geral da base de código. Ferramentas baseadas em modelo de linguagem de grande porte (LLM) também foram utilizada pontualmente para revisão gramatical da monografia. (OpenAI Luna-6/Sol-6.1, Gemini 3.1 Pro).
+
+% ----------------------------------------------------------
+% ELEMENTOS PÓS-TEXTUAIS
+% ----------------------------------------------------------
+\postextual
+
+\bibliography{referencias}
+
+
+\end{document}
